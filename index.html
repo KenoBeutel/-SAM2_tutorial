@@ -675,15 +675,15 @@ footer img{height:36px; width:auto}
             <input type="range" id="frame" min="0" max="7" step="1" value="0" aria-label="Frame">
             <button class="kbtn" id="f-next" type="button">Next frame</button>
           </div>
-          <div class="readout"><span>frame: <b id="frame-n">t0</b></span><span>track_state: <b id="r-state">track</b></span><span>track_id: <b id="r-id">1</b></span></div>
-          <div class="sep" style="margin:16px 4px 4px; padding-top:14px; border-top:1px solid var(--line)"><p><b style="color:var(--ink)">How to read this.</b> The grey area is the image at the current frame. The lines below are the lineage: one line per <code>track_id</code>, the fork is the division. The readout shows what you set in the widget at this frame.</p></div>
+          <div class="readout"><span>frame: <b id="frame-n">t0</b></span><span>track_state: <b id="r-state">track</b></span><span>track_id: <b id="r-id">1</b></span><span>prompt: <b id="r-prompt"></b></span></div>
+          <div class="sep" style="margin:16px 4px 4px; padding-top:14px; border-top:1px solid var(--line)"><p><b style="color:var(--ink)">How to read this.</b> The grey area is the image at the current frame. A green plus marks a frame where you place a point prompt yourself: at the start, before the division and on each daughter. In all other frames the cell is followed without a new prompt. The lines below are the lineage: one line per <code>track_id</code>, the fork is the division. The readout shows what you set in the widget at this frame.</p></div>
         </div>
         <div class="panel">
           <h3>Tracking a dividing cell</h3>
           <p style="margin-bottom:12px">Move through the frames, or click a step to jump there.</p>
           <ol class="dsteps" id="dsteps">
-            <li><button type="button" data-f="0"><span><b>Track the mother cell</b>Place a prompt, tick Apply to Volume and press S. The cell is followed through the frames.</span></button></li>
-            <li><button type="button" data-f="3"><span><b>Mark the division</b>Go to the last frame before the split. Place a point, set track_state to division and run Segment Object again.</span></button></li>
+            <li><button type="button" data-f="0"><span><b>Track the mother cell</b>In the first frame, place a point on the cell (a box or scribble works too). Tick Apply to Volume and press S. The cell is followed through the frames.</span></button></li>
+            <li><button type="button" data-f="3"><span><b>Mark the division</b>Go to the last frame before the split. Place a point on the cell, set track_state to division and run Segment Object again.</span></button></li>
             <li><button type="button" data-f="4"><span><b>Track the first daughter</b>In the first frame after the split, place a point on one daughter. Set track_state to track and change track_id from 1 to 2.</span></button></li>
             <li><button type="button" data-f="4"><span><b>Track the second daughter</b>Back in that frame, place a point on the other daughter and change track_id from 2 to 3.</span></button></li>
             <li><button type="button" data-f="7"><span><b>Repeat and commit</b>Follow each daughter until its next division and repeat. Commit when the lineage is complete.</span></button></li>
@@ -1149,8 +1149,15 @@ Full error trace from the terminal and napari:
       gT.appendChild(el('use',{href:'#blob',transform:'translate('+x+' '+y+') rotate('+r+') scale('+s+')',fill:COL[id],'fill-opacity':.92}));
       var tx=el('text',ly?{x:x,y:y+ly,'text-anchor':'middle','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]}:{x:x+46,y:y+5,'text-anchor':'start','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]});tx.textContent='track_id '+id;gT.appendChild(tx);
     }
-    if(t<=3)cell(80+t*55,96,.19+(t===3?.02:0),20+t*12,1,74);
-    else{var d=t-3;cell(235+d*42,100-(24+d*9),.13,40+d*10,2,0);cell(235+d*42,100+(24+d*9),.13,200-d*10,3,0);}
+    function badge(x,y){
+      var g=el('g',{transform:'translate('+x+' '+y+')'});
+      g.appendChild(el('circle',{r:11,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2.5}));
+      g.appendChild(el('path',{d:'M-5 0H5M0-5V5',stroke:'#FBF2E9','stroke-width':3,'stroke-linecap':'round'}));
+      gT.appendChild(g);
+    }
+    if(t<=3){cell(80+t*55,96,.19+(t===3?.02:0),20+t*12,1,74);if(t===0||t===3)badge(80+t*55,96);}
+    else{var d=t-3;cell(235+d*42,100-(24+d*9),.13,40+d*10,2,0);cell(235+d*42,100+(24+d*9),.13,200-d*10,3,0);if(t===4){badge(235+d*42,100-(24+d*9));badge(235+d*42,100+(24+d*9));}}
+    $('r-prompt').textContent=t===0?'place a point on the cell':t===3?'place a point, then set division':t===4?'one point per daughter':'none, the cell is followed';
     $('cursor').setAttribute('x1',fx(t));$('cursor').setAttribute('x2',fx(t));
     $('frame-n').textContent='t'+t;$('r-state').textContent=t===3?'division':'track';$('r-id').textContent=t<=3?'1':'2 and 3';
     var on=t<=2?[0]:t===3?[1]:t===4?[2,3]:[4];
