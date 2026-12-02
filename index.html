@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>µSAM² Guide</title>
+<style>
+/* µSAM² design language (microSAM2Style). Single light theme by brand choice.
+   Layout idea: one scrolling guide with a sticky one-line nav. Every chapter follows the same order:
+   heading, one-sentence purpose, facts strip, one hands-on element, then white panels with the exact steps.
+   Nothing sits loose on the page background except chapter headings and ledes. */
+:root{
+  color-scheme: light;
+  --page:#F7F4F0; --card:#FFFFFF; --line:#E3DFE8; --lavender:#F5F3F9; --tile:#E7E4EB;
+  --ink:#221D33; --text-2:#4A4559; --n300:#B9B4C2; --n100:#ECE9EF;
+  --purple-100:#E4DFF2; --purple-300:#9D92CC; --purple-500:#5A4B99; --purple-700:#3F3378; --purple-900:#241D47;
+  --teal-100:#DCEFE7; --teal-500:#4A9E80; --teal-700:#237A62; --teal-900:#134A3B;
+  --coral-100:#FCE4DA; --coral-500:#E97A59; --coral-700:#B54A2E;
+  --ivory:#FBF2E9;
+  --font: Arial, Helvetica, "Liberation Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* radius rule: panels 14, controls 10, keys and chips 6 */
+  --r-card:14px; --r-ctl:10px; --r-key:6px;
+  --wrap:1180px; --gap:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:86px}
+body{margin:0; background:var(--page); color:var(--ink); font-family:var(--font); font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased}
+img,svg{max-width:100%; height:auto; display:block}
+a{color:var(--purple-700); text-underline-offset:3px}
+a:hover{color:var(--purple-900)}
+:focus-visible{outline:3px solid var(--purple-500); outline-offset:3px; border-radius:4px}
+.wrap{max-width:var(--wrap); margin:0 auto; padding:0 24px}
+h1,h2,h3,h4{margin:0; text-wrap:balance; letter-spacing:-0.02em; line-height:1.1}
+h1{font-size:clamp(2.1rem,4vw,3.2rem)}
+h2{font-size:clamp(1.8rem,3vw,2.4rem)}
+h3{font-size:1.22rem; letter-spacing:-0.01em; line-height:1.25}
+h4{font-size:1rem; letter-spacing:0; line-height:1.3}
+p{margin:0; max-width:68ch}
+ul,ol,dl{margin:0; padding:0}
+.lede{font-size:1.15rem; color:var(--text-2); margin-top:14px}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.88em; background:var(--n100); padding:.12em .4em; border-radius:var(--r-key); overflow-wrap:anywhere}
+kbd{display:inline-block; min-width:1.9em; text-align:center; font-size:.8rem; font-weight:700; line-height:1.3; padding:.2em .5em; border-radius:var(--r-key); background:var(--card); border:1px solid var(--n300); border-bottom-width:3px; color:var(--ink); white-space:nowrap; vertical-align:baseline}
+.ui{font-weight:700; color:var(--ink)}
+.tag{display:inline-block; font-size:.72rem; font-weight:700; line-height:1.3; padding:3px 8px; border-radius:var(--r-key); background:var(--teal-100); color:var(--teal-900); vertical-align:middle}
+
+/* nav */
+.nav{position:sticky; top:0; z-index:20; background:rgba(247,244,240,.95); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex; align-items:center; gap:28px; height:66px}
+.nav img{height:44px; width:auto}
+.nav nav{min-width:0; margin-left:auto}
+.nav ul{display:flex; gap:4px; list-style:none; overflow-x:auto; scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.link{display:block; padding:8px 12px; border-radius:var(--r-ctl); color:var(--text-2); text-decoration:none; font-size:.93rem; white-space:nowrap}
+.nav a.link:hover{background:var(--n100); color:var(--ink)}
+.nav a.link[aria-current="true"]{background:var(--purple-100); color:var(--purple-900); font-weight:700}
+.progress{position:absolute; left:0; bottom:-1px; height:3px; width:100%; background:var(--purple-500); transform-origin:0 50%; transform:scaleX(0)}
+@supports (animation-timeline: scroll()){
+  .progress{animation:grow linear both; animation-timeline:scroll(root)}
+  @keyframes grow{to{transform:scaleX(1)}}
+}
+
+/* buttons */
+.btn{display:inline-flex; align-items:center; gap:10px; font:700 1rem var(--font); padding:13px 22px; border-radius:var(--r-ctl); border:2px solid var(--purple-700); background:var(--purple-700); color:#fff; text-decoration:none; cursor:pointer; white-space:nowrap; transition:transform .15s, background .15s}
+.btn:hover{background:var(--purple-900); border-color:var(--purple-900); color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent; color:var(--purple-700)}
+.btn.ghost:hover{background:var(--purple-100); color:var(--purple-900)}
+.kbtn{display:inline-flex; align-items:center; gap:8px; font:400 .92rem var(--font); color:var(--ink); background:var(--card); border:1px solid var(--n300); border-radius:var(--r-ctl); padding:8px 12px; cursor:pointer; white-space:nowrap}
+.kbtn:hover{border-color:var(--purple-500); background:var(--lavender)}
+.kbtn:active{transform:translateY(1px)}
+.kbtn.main{background:var(--purple-700); border-color:var(--purple-700); color:#fff; font-weight:700}
+.kbtn.main:hover{background:var(--purple-900)}
+.linkbtn{font:400 .9rem var(--font); color:var(--purple-700); background:none; border:0; padding:8px 4px; text-decoration:underline; cursor:pointer}
+
+/* chapter scaffolding */
+section{padding:84px 0}
+.band{background:var(--lavender); border-block:1px solid var(--line)}
+.head{margin-bottom:32px}
+.stack{display:grid; gap:var(--gap)}
+.grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:start}
+.grid75{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:var(--gap); align-items:start}
+.grid57{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--gap); align-items:start}
+.stretch{align-items:stretch}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:var(--r-card); padding:28px}
+.panel > h3{margin-bottom:14px}
+.panel p{color:var(--text-2); font-size:.98rem}
+.panel p + p{margin-top:12px}
+.panel .sep{margin-top:22px; padding-top:20px; border-top:1px solid var(--line)}
+.facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin-bottom:var(--gap)}
+.facts div{padding:2px 0 2px 16px; border-left:3px solid var(--purple-500)}
+.facts dt{font-size:.85rem; font-weight:700; color:var(--purple-700)}
+.facts dd{margin:2px 0 0; font-size:.98rem}
+.num{list-style:none; counter-reset:n; display:grid; gap:16px}
+.num > li{counter-increment:n; display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; font-size:.98rem; color:var(--text-2)}
+.num > li::before{content:counter(n); width:28px; height:28px; border-radius:50%; background:var(--purple-100); color:var(--purple-900); font-weight:700; font-size:.9rem; display:grid; place-items:center}
+.num b{color:var(--ink)}
+.fields{display:grid; gap:14px}
+.fields div{padding-left:16px; border-left:3px solid var(--purple-300)}
+.fields dt{font-weight:700}
+.fields dd{margin:2px 0 0; font-size:.97rem; color:var(--text-2)}
+.keyline{display:flex; flex-wrap:wrap; gap:8px 22px; font-size:.92rem; color:var(--text-2)}
+.keyline span{display:inline-flex; align-items:center; gap:7px; white-space:nowrap}
+
+/* hero */
+.hero{padding:52px 0 72px}
+.hero-top{max-width:780px; margin-bottom:36px}
+.cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
+
+/* demo / playground */
+.lab{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); background:var(--card); border:1px solid var(--line); border-radius:var(--r-card); overflow:hidden}
+.lab-stage{padding:16px; background:var(--lavender); border-right:1px solid var(--line); display:flex; flex-direction:column; gap:12px}
+.stage{width:100%; border-radius:var(--r-ctl); background:var(--tile); touch-action:manipulation; cursor:crosshair; user-select:none; -webkit-user-select:none}
+.stage .cell{fill:var(--n300); transition:fill .2s}
+.stage .cell:hover{fill:#a8a2b4}
+.stage .cell.auto{fill:var(--purple-300); stroke:var(--purple-700); stroke-width:3; stroke-dasharray:14 9}
+.stage .cell.current{fill:rgba(90,75,153,.5); stroke:var(--purple-700); stroke-width:4}
+.stage .cell.done{fill:var(--purple-700); stroke:none}
+.stage .cell:focus-visible{outline:none; stroke:var(--ink); stroke-width:5; stroke-dasharray:10 6}
+.layers{display:flex; flex-wrap:wrap; gap:6px 16px; font:400 .78rem var(--mono); color:var(--text-2)}
+.layers span{display:inline-flex; align-items:center; gap:7px}
+.sw{width:14px; height:14px; border-radius:4px; display:inline-block; flex:none}
+.lab-side{padding:26px 28px 24px; display:flex; flex-direction:column; gap:16px}
+.lab-side h2,.lab-side h3{font-size:1.3rem; letter-spacing:-0.01em}
+.lab-side > p{font-size:.95rem; color:var(--text-2)}
+.flow{list-style:none; display:grid; gap:8px}
+.flow li{padding:10px 14px; border-radius:var(--r-ctl); border:1px solid var(--line); font-size:.9rem; color:var(--text-2)}
+.flow li b{display:flex; align-items:center; gap:8px; color:var(--ink); font-size:.98rem}
+.flow li.on{background:var(--purple-100); border-color:var(--purple-500); color:var(--purple-900)}
+.hint{padding:12px 14px; border-radius:var(--r-ctl); background:var(--teal-100); color:var(--teal-900); font-size:.97rem; min-height:4.6em}
+.hint b{color:var(--ink)}
+.bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.fix{display:grid; gap:8px; font-size:.88rem; color:var(--text-2); padding-top:14px; border-top:1px solid var(--line)}
+.fix div{display:grid; grid-template-columns:92px minmax(0,1fr); gap:10px}
+.fix div > span:first-child{white-space:nowrap}
+.lab-note{font-size:.84rem !important; color:var(--text-2); margin-top:auto}
+.fix b{color:var(--ink)}
+.seg{display:flex; flex-wrap:wrap; gap:8px}
+.seg label{cursor:pointer}
+.seg input{position:absolute; opacity:0; pointer-events:none}
+.seg span{display:block; padding:9px 14px; border:1px solid var(--n300); border-radius:var(--r-ctl); background:var(--card); font-size:.95rem}
+.seg input:checked + span{background:var(--purple-700); border-color:var(--purple-700); color:#fff; font-weight:700}
+.seg input:focus-visible + span{outline:3px solid var(--purple-500); outline-offset:3px}
+.ctl-label{font-size:.85rem; font-weight:700; margin-bottom:6px; display:block}
+.check1{display:inline-flex; align-items:center; gap:8px; font-size:.95rem; cursor:pointer}
+.check1 input{width:18px; height:18px; accent-color:var(--purple-700)}
+.tasks{list-style:none; display:grid; gap:6px; font-size:.9rem; color:var(--text-2); padding-top:14px; border-top:1px solid var(--line)}
+.tasks li{display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px}
+.tasks li::before{content:""; width:16px; height:16px; margin-top:3px; border-radius:50%; border:2px solid var(--n300)}
+.tasks li.ok{color:var(--teal-900)}
+.tasks li.ok::before{background:var(--teal-500); border-color:var(--teal-500)}
+
+/* install */
+fieldset{border:0; padding:0; margin:0 0 20px}
+legend{font-weight:700; padding:0; margin-bottom:10px}
+.term{background:var(--purple-900); color:var(--ivory); border-radius:var(--r-card); overflow:hidden}
+.term-top{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px 10px 20px; border-bottom:1px solid rgba(251,242,233,.14); font-size:.85rem; color:var(--purple-300)}
+.term-top button{font:700 .82rem var(--font); background:transparent; color:var(--ivory); border:1px solid rgba(251,242,233,.4); border-radius:var(--r-ctl); padding:6px 12px; cursor:pointer; white-space:nowrap}
+.term-top button:hover{background:rgba(251,242,233,.12)}
+.term pre{margin:0; padding:18px 20px 22px; overflow-x:auto; font-size:.88rem; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere}
+.term .c{color:var(--purple-300)}
+.callout{padding:16px 18px; background:var(--card); border:1px solid var(--line); border-left:5px solid var(--coral-500); border-radius:var(--r-ctl); font-size:.97rem; color:var(--text-2)}
+.callout b{color:var(--ink)}
+.donelist{list-style:none; display:grid; gap:8px; font-size:.97rem; color:var(--text-2)}
+.donelist li{display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px}
+.donelist li::before{content:""; width:10px; height:10px; margin-top:8px; border-radius:50%; background:var(--teal-500)}
+
+/* tools */
+.tools{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px}
+.tool{grid-column:span 2; display:flex; flex-direction:column; gap:10px; padding:24px; border-radius:var(--r-card); background:var(--card); border:1px solid var(--line); color:var(--ink); text-decoration:none; transition:transform .2s, border-color .2s}
+.tool:hover{transform:translateY(-3px); border-color:var(--purple-500); color:var(--ink)}
+.tool.wide{grid-column:span 3}
+.tool.dark{background:var(--purple-700); border-color:var(--purple-700); color:#fff}
+.tool.dark:hover{color:#fff}
+.tool.dark p{color:var(--purple-100)}
+.tool.tint{background:var(--purple-100); border-color:var(--purple-100)}
+.tool p{font-size:.97rem; color:var(--text-2)}
+.tool .go{margin-top:auto; padding-top:10px; font-weight:700; font-size:.92rem}
+.tool .tag{align-self:flex-start}
+.tool.dark .tag{background:var(--ivory); color:var(--purple-900)}
+
+/* start */
+.start{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); list-style:none; counter-reset:s}
+.start li{counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:var(--r-card); padding:22px; min-width:0}
+.start li::before{content:counter(s); display:block; font-weight:700; font-size:2rem; line-height:1; color:var(--purple-500); margin-bottom:12px}
+.start p{font-size:.95rem; color:var(--text-2); margin-top:6px}
+
+/* segmentation */
+.ptype{display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; align-items:start}
+.ptype + .ptype{margin-top:16px}
+.ptype svg{width:30px; height:30px}
+.ptype p{margin-top:2px}
+.modes{display:grid; gap:14px}
+.modes div{display:grid; grid-template-columns:84px minmax(0,1fr); gap:14px; align-items:baseline}
+.modes dt code{font-weight:700; background:var(--purple-100); color:var(--purple-900)}
+.modes dd{margin:0; font-size:.97rem; color:var(--text-2)}
+.layerlist div{display:grid; grid-template-columns:170px minmax(0,1fr); gap:14px; padding:11px 0; align-items:baseline}
+.layerlist div + div{border-top:1px solid var(--line)}
+.layerlist dt{font:700 .84rem var(--mono)}
+.layerlist dd{margin:0; font-size:.95rem; color:var(--text-2)}
+
+/* tracking */
+.track{padding:16px}
+.track svg{width:100%}
+.trk-ctl{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:center; margin:12px 4px 4px}
+.trk-ctl input[type=range]{width:100%; accent-color:var(--purple-700)}
+.readout{display:flex; flex-wrap:wrap; gap:6px 20px; font:400 .85rem var(--mono); color:var(--text-2); margin:8px 4px 4px}
+.readout b{color:var(--ink)}
+.dsteps{list-style:none; display:grid; gap:6px; counter-reset:n}
+.dsteps button{counter-increment:n; width:100%; text-align:left; font:400 .96rem/1.45 var(--font); color:var(--text-2); background:transparent; border:1px solid transparent; border-radius:var(--r-ctl); padding:10px 12px; cursor:pointer; display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px}
+.dsteps button::before{content:counter(n); width:28px; height:28px; border-radius:50%; background:var(--purple-100); color:var(--purple-900); font-weight:700; font-size:.9rem; display:grid; place-items:center}
+.dsteps button:hover{background:var(--lavender)}
+.dsteps button.on{background:var(--purple-100); border-color:var(--purple-500); color:var(--purple-900)}
+.dsteps button.on::before{background:var(--purple-700); color:#fff}
+.dsteps b{display:block; color:var(--ink)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.chip{padding:6px 12px; border-radius:var(--r-key); background:var(--lavender); border:1px solid var(--line); font-size:.92rem; font-weight:700}
+
+/* classifiers */
+.switch{display:inline-flex; padding:4px; background:var(--n100); border-radius:var(--r-ctl); gap:4px; margin-top:22px}
+.switch button{font:700 .95rem var(--font); padding:9px 16px; border:0; border-radius:8px; background:transparent; color:var(--text-2); cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--card); color:var(--purple-900); box-shadow:0 1px 3px rgba(63,51,120,.18)}
+.cls-steps{display:grid; gap:6px; list-style:none}
+.cls-steps button{width:100%; text-align:left; font:400 1rem/1.45 var(--font); color:var(--ink); background:transparent; border:1px solid transparent; border-radius:var(--r-ctl); padding:12px 14px; cursor:pointer; display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px}
+.cls-steps button:hover{background:var(--lavender)}
+.cls-steps button[aria-pressed="true"]{background:var(--purple-100); border-color:var(--purple-500)}
+.cls-steps .n{width:28px; height:28px; border-radius:50%; background:var(--purple-100); color:var(--purple-900); font-weight:700; font-size:.9rem; display:grid; place-items:center}
+.cls-steps button[aria-pressed="true"] .n{background:var(--purple-700); color:#fff}
+.cls-steps b{display:block}
+.cls-steps .d{display:block; font-size:.94rem; color:var(--text-2); margin-top:3px}
+.shot{margin:0}
+.shotbtn{display:block; width:100%; padding:0; border:1px solid var(--line); border-radius:var(--r-ctl); overflow:hidden; background:#1c1d26; cursor:zoom-in}
+.shotbtn img{width:100%; aspect-ratio:1500/942; object-fit:contain}
+.shot figcaption{display:flex; justify-content:space-between; gap:16px; font-size:.88rem; color:var(--text-2); margin-top:10px}
+.shot figcaption span:last-child{white-space:nowrap; color:var(--purple-700); font-weight:700}
+.stepnav{display:flex; gap:8px; margin-top:14px}
+dialog{border:0; border-radius:var(--r-card); padding:14px; background:var(--ink); max-width:min(96vw,1500px); width:96vw}
+dialog::backdrop{background:rgba(34,29,51,.72)}
+dialog img{width:100%; border-radius:var(--r-ctl)}
+dialog button{margin-top:12px; font:700 .95rem var(--font); padding:10px 18px; border-radius:var(--r-ctl); border:0; background:var(--ivory); color:var(--ink); cursor:pointer}
+
+/* batch */
+.widget{margin:0; background:#23242b; border-radius:var(--r-card); border:1px solid var(--line); overflow:hidden; display:flex; align-items:center}
+.widget-in{flex:1}
+.widget-in{position:relative; margin-left:44px}
+.widget-in img{width:100%}
+.mk{position:absolute; left:-36px; width:28px; height:28px; margin-top:-14px; border-radius:50%; background:var(--ivory); color:var(--ink); font-weight:700; font-size:.88rem; display:grid; place-items:center; transition:transform .15s, background .15s}
+.mk.on{background:var(--teal-500); color:#fff; transform:scale(1.25)}
+.bsteps{list-style:none; display:grid; gap:4px; counter-reset:n}
+.bsteps li{counter-increment:n; display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; padding:9px 10px; border-radius:var(--r-ctl); font-size:.97rem; color:var(--text-2); border:1px solid transparent}
+.bsteps li::before{content:counter(n); width:28px; height:28px; border-radius:50%; background:var(--purple-100); color:var(--purple-900); font-weight:700; font-size:.9rem; display:grid; place-items:center}
+.bsteps li:hover,.bsteps li:focus-visible{background:var(--lavender); border-color:var(--line)}
+.bsteps b{color:var(--ink)}
+
+/* reference */
+.keys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap)}
+.keys ul{list-style:none; display:grid; gap:10px}
+.keys li{display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:.95rem; color:var(--text-2)}
+.keys li span:last-child{white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:.94rem}
+th{text-align:left; font-weight:700; padding:0 12px 10px 0; border-bottom:2px solid var(--ink)}
+td{padding:12px 12px 12px 0; vertical-align:top; color:var(--text-2)}
+td b{color:var(--ink)}
+tbody tr + tr td{border-top:1px solid var(--line)}
+
+/* help */
+.check{list-style:none; display:grid; gap:12px}
+.check label{display:grid; grid-template-columns:22px minmax(0,1fr); gap:12px; align-items:start; cursor:pointer; font-size:.98rem; color:var(--text-2)}
+.check input{width:20px; height:20px; margin:3px 0 0; accent-color:var(--teal-700)}
+.meter{margin-top:20px; padding:12px 14px; border-radius:var(--r-ctl); background:var(--n100); font-size:.95rem; font-weight:700}
+.meter.ready{background:var(--teal-100); color:var(--teal-900)}
+.links{display:grid; gap:14px; list-style:none}
+.links a,.links b{font-weight:700}
+.links span{display:block; font-size:.92rem; color:var(--text-2)}
+footer{padding:32px 0 52px; border-top:1px solid var(--line); font-size:.9rem; color:var(--text-2)}
+footer .wrap{display:flex; flex-wrap:wrap; gap:16px 32px; align-items:center; justify-content:space-between}
+footer img{height:36px; width:auto}
+
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+
+@media (max-width: 940px){
+  section{padding:60px 0}
+  .grid2,.grid75,.grid57,.lab{grid-template-columns:minmax(0,1fr)}
+  .lab{display:flex; flex-direction:column; gap:14px; padding:22px 0}
+  .lab-side{display:contents}
+  .lab-side > *{order:7; margin-inline:18px}
+  .lab-side > h2,.lab-side > h3{order:1}
+  .lab-side > p{order:2}
+  .lab-side > .flow,.lab-side > .toolpick,.lab-side > .check1{order:3}
+  .lab-stage{order:4; border-right:0; border-block:1px solid var(--line)}
+  .lab-side > .hint{order:5; min-height:0}
+  .lab-side > .bar{order:6}
+  .lab-side > .lab-note{order:8}
+  .facts{grid-template-columns:minmax(0,1fr); gap:14px}
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tool,.tool.wide{grid-column:auto}
+  .start{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .keys{grid-template-columns:minmax(0,1fr)}
+  .nav .wrap{gap:12px; padding:0 16px}
+  .wrap{padding:0 18px}
+  .panel{padding:22px}
+  .layerlist div{grid-template-columns:minmax(0,1fr); gap:2px}
+}
+@media (max-width: 520px){
+  .start{grid-template-columns:minmax(0,1fr)}
+  .trk-ctl{grid-template-columns:1fr 1fr}
+  .trk-ctl input{grid-column:1 / -1; grid-row:1}
+  .nav img{height:36px}
+  
+  .modes div{grid-template-columns:minmax(0,1fr); gap:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" aria-label="µSAM² guide, back to top"><img src="logo/musam2-horizontal.svg" alt="µSAM²" width="94" height="44"></a>
+    <nav aria-label="Chapters">
+      <ul>
+        <li><a class="link" href="#install">Install</a></li>
+        <li><a class="link" href="#tools">Tools</a></li>
+        <li><a class="link" href="#start">First steps</a></li>
+        <li><a class="link" href="#segmentation">Segmentation</a></li>
+        <li><a class="link" href="#tracking">Tracking</a></li>
+        <li><a class="link" href="#classifiers">Classifiers</a></li>
+        <li><a class="link" href="#batch">Batch</a></li>
+        <li><a class="link" href="#reference">Reference</a></li>
+        <li><a class="link" href="#help">Help</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="blob" transform="translate(-510 -368)" d="M 768.32,289.89 c -3.01,9.07 -7.02,17.78 -11.71,26.1 c -14.54,25.78 -19.85,54.79 -14.42,84.13 l 4.52,24.45 c 13.89,75.17 -40.03,152.13 -115.68,162.77 c -33.42,4.71 -67.58,-2.76 -95.2,-21.82 c -13.67,-9.44 -26.51,-17.67 -43.36,-20.44 c -14.25,-2.35 -29.13,-0.9 -43.1,4.18 c -23.57,8.57 -47.29,12.47 -72.45,9.23 c -84.29,-10.83 -144.73,-98.25 -128.14,-182.23 c 7.41,-37.45 27.36,-69.66 57.1,-93.42 c 29.12,-23.25 65.2,-32.94 102.47,-31.59 c 42.87,1.55 84.68,-22.36 114.36,-51.69 c 15.26,-15.08 33.26,-30.26 53.09,-38.66 c 20.5,-8.7 42.87,-12.95 65.14,-12.48 c 9.8,0.21 19.57,1.34 29.15,3.4 c 19.7,4.24 38.5,12.43 55.14,23.76 c 8.4,5.73 16.26,12.25 23.42,19.48 c 11.36,11.49 20.25,25.66 23.8,41.55 c 3.89,17.35 1.4,36.57 -4.13,53.28 Z"/></defs></svg>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <h1>µSAM² from install to batch annotation</h1>
+      <p class="lede">µSAM² segments, tracks and classifies cells in microscopy images inside the napari viewer. This guide explains every step. Start with the demo to see the core idea.</p>
+      <div class="cta">
+        <a class="btn" href="#install">Install µSAM²</a>
+        <a class="btn ghost" href="#tools">See the five tools</a>
+      </div>
+    </div>
+
+    <div class="lab" id="demo-hero">
+      <div class="lab-stage">
+        <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Simplified microscope image with nine cells">
+          <g class="g-cells"></g><g class="g-prompts"></g><g class="g-preview"></g>
+        </svg>
+        <div class="layers" aria-label="What the colours mean">
+          <span><i class="sw" style="background:var(--teal-500)"></i>positive point</span>
+          <span><i class="sw" style="background:var(--coral-500)"></i>negative point</span>
+          <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current mask</span>
+          <span><i class="sw" style="background:var(--purple-700)"></i>committed object</span>
+        </div>
+      </div>
+      <div class="lab-side">
+        <h2>Try it: segment a cell in three steps</h2>
+        <p>The grey shapes stand for cells in a microscope image. You point at a cell, the model draws its outline, you keep the result. Use the mouse and the keys shown, or the buttons.</p>
+        <ol class="flow">
+          <li><b>1. Prompt</b>Click a cell. The point tells the model which object you mean.</li>
+          <li><b>2. Segment <kbd>S</kbd></b>The model predicts a mask for that object.</li>
+          <li><b>3. Commit <kbd>C</kbd></b>Accept the mask. The object is stored, pick the next cell.</li>
+        </ol>
+        <p class="hint" aria-live="polite"></p>
+        <div class="bar">
+          <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
+          <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
+          <button class="kbtn" data-act="toggle" type="button"><span class="mode-label">Prompt: positive</span> <kbd>T</kbd></button>
+          <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
+          <button class="linkbtn" data-act="reset" type="button">Reset demo</button>
+        </div>
+        <div class="fix">
+          <div><span><kbd>T</kbd></span><span><b>Mask too large?</b> <kbd>T</kbd> switches to negative points. A negative point says: this does not belong to the object. Try it on the two touching cells in the middle.</span></div>
+          <div><span><kbd>Shift</kbd> <kbd>C</kbd></span><span><b>Start the object over.</b> Removes your prompts and the current mask. Committed objects stay.</span></div>
+        </div>
+        <p class="lab-note">A simplified simulation with the real key bindings. In napari, µSAM² predicts the mask from your image.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSTALL ================= -->
+<section id="install" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Install µSAM²</h2>
+      <p class="lede">Pick your machine and method. You get the exact commands, in order, to paste into a terminal.</p>
+    </div>
+    <div class="stack">
+      <div class="grid57">
+        <form class="panel" id="cfg" onsubmit="return false">
+          <fieldset>
+            <legend>1. Your machine</legend>
+            <div class="seg">
+              <label><input type="radio" name="hw" id="hw-linux" value="linux" checked><span>Linux with NVIDIA GPU</span></label>
+              <label><input type="radio" name="hw" id="hw-win" value="win"><span>Windows with NVIDIA GPU</span></label>
+              <label><input type="radio" name="hw" id="hw-cpu" value="cpu"><span>Mac or no GPU</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>2. Method</legend>
+            <div class="seg">
+              <label><input type="radio" name="how" id="how-mamba" value="mamba" checked><span>mamba (recommended)</span></label>
+              <label><input type="radio" name="how" id="how-pip" value="pip"><span>pip</span></label>
+              <label><input type="radio" name="how" id="how-src" value="src"><span>From source</span></label>
+            </div>
+          </fieldset>
+          <p id="cfg-note"></p>
+        </form>
+        <div class="stack">
+          <div class="term">
+            <div class="term-top"><span id="term-title">Terminal</span><button type="button" id="copy">Copy commands</button></div>
+            <pre id="cmd" tabindex="0" aria-label="Install commands"></pre>
+          </div>
+          <div class="callout"><b>Use a GPU or a Mac with an M-series chip.</b> On a CPU-only laptop, interactive 2D segmentation and the classifiers work. 3D segmentation and automatic tracking are too slow to use.</div>
+        </div>
+      </div>
+      <div class="grid2 stretch">
+        <div class="panel">
+          <h3>What the commands do</h3>
+          <p>µSAM² is installed into its own environment, a separate folder of Python packages that cannot break other software on your computer. You activate the environment each time before you start <code>napari</code>, the image viewer that hosts the µSAM² tools.</p>
+          <div class="sep">
+            <h4 style="margin-bottom:10px">You are done when</h4>
+            <ul class="donelist">
+              <li><span><code>micro_sam --version</code> shows a version that starts with 2.</span></li>
+              <li><span><code>micro_sam info</code> reports your GPU, if you have one.</span></li>
+              <li><span><code>napari</code> opens and its <span class="ui">Plugins</span> menu contains <span class="ui">Segment Anything for Microscopy</span>.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>If the installation fails</h3>
+          <dl class="fields">
+            <div><dt>It hangs at "Solving environment"</dt><dd>Use mamba from Miniforge instead of conda. mamba needs about 1 GB of RAM for this step, conda about 5 GB.</dd></div>
+            <div><dt>The GPU is not found</dt><dd>Create the environment again with the command for your GPU. With pip on Windows, install PyTorch first.</dd></div>
+            <div><dt>napari crashes at start on Linux</dt><dd>Rebuild the font cache: <code>rm -rf ~/.cache/fontconfig &amp;&amp; fc-cache -f</code></dd></div>
+            <div><dt>The computer runs out of memory</dt><dd>More than 8 GB of RAM are recommended.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section id="tools">
+  <div class="wrap">
+    <div class="head">
+      <h2>Five tools in one napari plugin</h2>
+      <p class="lede">All of them live under <span class="ui">Plugins &gt; Segment Anything for Microscopy</span>. Choose by the question you want to answer.</p>
+    </div>
+    <div class="tools">
+      <a class="tool dark" href="#segmentation">
+        <h3>Segmentation Annotator</h3>
+        <p>Outline individual cells or structures in 2D images and 3D volumes, with prompts or fully automatic.</p>
+        <span class="go">Which objects are in my image?</span>
+      </a>
+      <a class="tool" href="#tracking">
+        <h3>Tracking Annotator</h3>
+        <p>Follow cells through a 2D time series, including divisions, and export the lineage.</p>
+        <span class="go">Where does each cell go?</span>
+      </a>
+      <a class="tool tint" href="#classifiers">
+        <span class="tag">New in µSAM²</span>
+        <h3>Object Classifier</h3>
+        <p>Sort already segmented objects into classes, for example different cell types.</p>
+        <span class="go">What kind of cell is this?</span>
+      </a>
+      <a class="tool wide tint" href="#classifiers">
+        <span class="tag">New in µSAM²</span>
+        <h3>Pixel Classifier</h3>
+        <p>Paint a few strokes and get a per-pixel (semantic) segmentation, for example of tissue regions.</p>
+        <span class="go">Which region is which?</span>
+      </a>
+      <a class="tool wide" href="#batch">
+        <span class="tag">Redesigned</span>
+        <h3>Batch Annotator</h3>
+        <p>Run any of the four tasks over a whole folder of images, volumes or time series, one file after the other.</p>
+        <span class="go">How do I get through 200 files?</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIRST STEPS ================= -->
+<section id="start" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Every tool starts the same way</h2>
+      <p class="lede">These four steps come before everything else, whichever tool you use.</p>
+    </div>
+    <div class="stack">
+      <ol class="start">
+        <li><h3>Open the tool</h3><p>Activate your environment and type <code>napari</code> in the terminal. Choose the tool under <span class="ui">Plugins &gt; Segment Anything for Microscopy</span>. Its widget opens on the right.</p></li>
+        <li><h3>Load an image</h3><p>Drag your file into napari, or open a sample: <span class="ui">File &gt; Open Sample &gt; Segment Anything for Microscopy &gt; LiveCell 2d example data</span>.</p></li>
+        <li><h3>Image layer to the bottom</h3><p>In the layer list on the left, drag the image layer below all other layers. Otherwise it covers your prompts and masks.</p></li>
+        <li><h3>Compute Embeddings</h3><p>Choose image and model in the widget, then click <span class="ui">Compute Embeddings</span>. No tool works before this step is finished.</p></li>
+      </ol>
+      <div class="grid57 stretch">
+        <div class="panel">
+          <h3>What are embeddings?</h3>
+          <p>Before µSAM² can answer a prompt, its image encoder has to read the whole image once. The result is called the embeddings.</p>
+          <p>This is the slow part. Afterwards every tool reuses them, so you compute them once per image and model.</p>
+          <div class="sep"><h4 style="margin-bottom:8px">When to compute again</h4><p>After you load a different image or choose a different model. To avoid waiting twice for the same image, save the embeddings to a file.</p></div>
+        </div>
+        <div class="panel">
+          <h3>Embedding Settings</h3>
+          <dl class="fields">
+            <div><dt>Tiling</dt><dd>The most important setting. Large images are processed in tiles. From 768 pixels on, tiling is on by default with 512 x 512 tiles and 128 pixels overlap.</dd></div>
+            <div><dt>Save and load</dt><dd>Store the embeddings in a file and load them next time instead of computing them again.</dd></div>
+            <div><dt>Custom weights</dt><dd>The path to your own finetuned model.</dd></div>
+            <div><dt>Device</dt><dd>Whether the GPU or the CPU does the work.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEGMENTATION ================= -->
+<section id="segmentation">
+  <div class="wrap">
+    <div class="head">
+      <h2>Segmentation Annotator</h2>
+      <p class="lede">Segment one object at a time with prompts, or let the model find all objects and correct the rest by hand.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Works on</dt><dd>2D images and 3D volumes</dd></div>
+      <div><dt>You get</dt><dd>One mask per object in the <code>committed_objects</code> layer</dd></div>
+      <div><dt>Without a GPU</dt><dd>2D works, 3D is too slow</dd></div>
+    </dl>
+    <div class="stack">
+
+      <div class="lab" id="demo-lab">
+        <div class="lab-stage">
+          <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Playground with nine cells for point, box and scribble prompts">
+            <g class="g-cells"></g><g class="g-prompts"></g><g class="g-preview"></g>
+          </svg>
+          <div class="layers" aria-label="Layers as in napari">
+            <span><i class="sw" style="background:var(--teal-500)"></i>point_prompts</span>
+            <span><i class="sw" style="border:2px dashed var(--ink)"></i>prompts</span>
+            <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
+            <span><i class="sw" style="background:var(--purple-300); border:2px dashed var(--purple-700)"></i>auto_segmentation</span>
+            <span><i class="sw" style="background:var(--purple-700)"></i>committed_objects</span>
+          </div>
+        </div>
+        <div class="lab-side">
+          <h3>Playground: all prompt types</h3>
+          <div class="toolpick">
+            <span class="ctl-label" id="tool-lbl">Prompt tool</span>
+            <div class="seg" role="radiogroup" aria-labelledby="tool-lbl">
+              <label><input type="radio" name="demo-lab-tool" id="lt-point" value="point" checked><span>Points</span></label>
+              <label><input type="radio" name="demo-lab-tool" id="lt-box" value="box"><span>Box</span></label>
+              <label><input type="radio" name="demo-lab-tool" id="lt-scribble" value="scribble"><span>Scribble</span></label>
+            </div>
+          </div>
+          <label class="check1" for="lab-batched"><input type="checkbox" id="lab-batched" class="batched"> Batched: one object per box or positive point</label>
+          <p class="hint" aria-live="polite"></p>
+          <div class="bar">
+            <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
+            <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
+            <button class="kbtn" data-act="toggle" type="button"><span class="mode-label">Prompt: positive</span> <kbd>T</kbd></button>
+            <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
+            <button class="kbtn" data-act="auto" type="button">Automatic Segmentation</button>
+            <button class="linkbtn" data-act="reset" type="button">Reset</button>
+          </div>
+          <ul class="tasks" aria-label="Things to try">
+            <li data-flag="box"><span>Draw a box around a cell and segment it.</span></li>
+            <li data-flag="scribble"><span>Scribble across a cell and segment it.</span></li>
+            <li data-flag="batched"><span>Tick Batched, click three cells, then segment all at once.</span></li>
+            <li data-flag="auto"><span>Run Automatic Segmentation, commit, then add the cells it missed.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid2 stretch">
+        <div class="panel">
+          <h3>Interactive segmentation in napari</h3>
+          <p style="margin-bottom:16px">First complete the <a href="#start">four first steps</a> with the Segmentation Annotator. Then, for each object:</p>
+          <ol class="num">
+            <li><span><b>Choose a prompt type</b> and mark the object:
+              <span style="display:block; margin-top:12px">
+                <span class="ptype"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="7" width="20" height="16" rx="2" fill="none" stroke="#221D33" stroke-width="2" stroke-dasharray="4 3"/></svg><span><b>Box.</b> Select the <code>prompts</code> layer, choose <span class="ui">Add rectangles</span> in the layer controls (top left) and drag a box around the object.</span></span>
+                <span class="ptype"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="#4A9E80" stroke="#FBF2E9" stroke-width="2"/><path d="M15 9v12M9 15h12" stroke="#FBF2E9" stroke-width="3" stroke-linecap="round"/></svg><span><b>Points.</b> Choose <span class="ui">Add points</span> and click on the object (positive) or next to it (negative).</span></span>
+                <span class="ptype"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 20c5-12 8 6 12-4s6-6 10-8" fill="none" stroke="#5A4B99" stroke-width="3" stroke-linecap="round"/></svg><span><b>Scribbles.</b> <span class="tag">New</span> Choose <span class="ui">Add path</span> and draw a rough line on the object or outside it.</span></span>
+              </span></span></li>
+            <li><span><b>Segment.</b> Press <kbd>S</kbd> or click <span class="ui">Segment Object</span>. The mask appears in <code>current_object</code>.</span></li>
+            <li><span><b>Correct if needed.</b> Press <kbd>T</kbd> (or use the prompt dropdown) to switch between positive and negative, add a prompt and segment again.</span></li>
+            <li><span><b>Commit.</b> Press <kbd>C</kbd> or click <span class="ui">Commit</span> when the mask is good. Not happy with this round? <kbd>Shift</kbd> <kbd>C</kbd> or <span class="ui">Clear Annotations</span> removes it.</span></li>
+            <li><span><b>Repeat</b> for the next object. To do several at once, tick <span class="ui">Batched</span>: you get one object per box or positive point. Batched does not work with tiling or scribbles.</span></li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Automatic segmentation</h3>
+          <p>Click <span class="ui">Automatic Segmentation</span> to segment all objects at once. The <code>mode</code> setting decides how:</p>
+          <dl class="modes" style="margin-top:16px">
+            <div><dt><code>apg</code></dt><dd>Automatic prompt generation, for cells in light microscopy and neurons in EM. Best results in the authors' experiments. Needs a GPU for volumes and time series.</dd></div>
+            <div><dt><code>sparse</code></dt><dd>For cells and nuclei in light microscopy. The fastest option.</dd></div>
+            <div><dt><code>dense</code></dt><dd>For densely packed structures such as neurites in electron microscopy.</dd></div>
+          </dl>
+          <div class="sep">
+            <p>Tune the result under <span class="ui">Advanced Settings</span>. These are post-processing parameters, so changes apply quickly without running the model again.</p>
+          </div>
+          <div class="sep">
+            <h4 style="margin-bottom:10px">Best of both: a complete session</h4>
+            <ol class="num">
+              <li><span><b>Run</b> <span class="ui">Automatic Segmentation</span>.</span></li>
+              <li><span><b>Commit</b> with <kbd>C</kbd>. The result moves from <code>auto_segmentation</code> to <code>committed_objects</code>.</span></li>
+              <li><span><b>Add what is missing</b> with prompts and commit each object.</span></li>
+              <li><span><b>Save.</b> Select the <code>committed_objects</code> layer and choose <span class="ui">File &gt; Save Selected Layers</span>.</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid75 stretch">
+        <div class="panel">
+          <h3>What the layers mean</h3>
+          <dl class="layerlist">
+            <div><dt>prompts</dt><dd>Your boxes and scribbles.</dd></div>
+            <div><dt>point_prompts</dt><dd>Your points. In napari, green is positive (on the object) and red is negative (outside).</dd></div>
+            <div><dt>current_object</dt><dd>The mask of the object you are working on.</dd></div>
+            <div><dt>auto_segmentation</dt><dd>The result of Automatic Segmentation.</dd></div>
+            <div><dt>committed_objects</dt><dd>Everything you have accepted. This is your result.</dd></div>
+          </dl>
+        </div>
+        <div class="panel">
+          <h3>Working in 3D</h3>
+          <p>Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented.</p>
+          <p>For a whole object, place prompts in several slices first. Then tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
+          <p>The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
+          <div class="sep">
+            <h4 style="margin-bottom:8px">Video tutorials</h4>
+            <p><a href="https://www.youtube.com/watch?v=9xjJBg_Bfuc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=2">2D annotation</a> and <a href="https://www.youtube.com/watch?v=nqpyNQSyu74&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=3">3D annotation</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRACKING ================= -->
+<section id="tracking" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Tracking Annotator</h2>
+      <p class="lede">Tracking works like 3D segmentation with time as the third axis. Only cell divisions need extra steps.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Works on</dt><dd>2D time series. Volumes over time are not supported.</dd></div>
+      <div><dt>You get</dt><dd>Tracks in the <code>tracks</code> layer, exportable as CTC, GEFF or TrackMate XML</dd></div>
+      <div><dt>Without a GPU</dt><dd>Automatic tracking is very slow</dd></div>
+    </dl>
+    <div class="stack">
+      <div class="grid75 stretch">
+        <div class="panel track">
+          <svg viewBox="0 0 560 330" role="img" aria-labelledby="trk-title">
+            <title id="trk-title">A cell moving through eight frames and dividing into two daughter cells after frame 3</title>
+            <rect x="0" y="0" width="560" height="210" rx="10" fill="#E7E4EB"/>
+            <g id="trk-cells"></g>
+            <g id="trk-lineage" font-family="Arial, Helvetica, sans-serif" font-size="14"></g>
+          </svg>
+          <div class="trk-ctl">
+            <button class="kbtn" id="f-prev" type="button">Previous frame</button>
+            <input type="range" id="frame" min="0" max="7" step="1" value="0" aria-label="Frame">
+            <button class="kbtn" id="f-next" type="button">Next frame</button>
+          </div>
+          <div class="readout"><span>frame: <b id="frame-n">t0</b></span><span>track_state: <b id="r-state">track</b></span><span>track_id: <b id="r-id">1</b></span></div>
+          <div class="sep" style="margin:16px 4px 4px; padding-top:14px; border-top:1px solid var(--line)"><p><b style="color:var(--ink)">How to read this.</b> The grey area is the image at the current frame. The lines below are the lineage: one line per <code>track_id</code>, the fork is the division. The readout shows what you set in the widget at this frame.</p></div>
+        </div>
+        <div class="panel">
+          <h3>Tracking a dividing cell</h3>
+          <p style="margin-bottom:12px">Move through the frames, or click a step to jump there.</p>
+          <ol class="dsteps" id="dsteps">
+            <li><button type="button" data-f="0"><span><b>Track the mother cell</b>Place a prompt, tick Apply to Volume and press S. The cell is followed through the frames.</span></button></li>
+            <li><button type="button" data-f="3"><span><b>Mark the division</b>Go to the last frame before the split. Place a point, set track_state to division and run Segment Object again.</span></button></li>
+            <li><button type="button" data-f="4"><span><b>Track the first daughter</b>In the first frame after the split, place a point on one daughter. Set track_state to track and change track_id from 1 to 2.</span></button></li>
+            <li><button type="button" data-f="4"><span><b>Track the second daughter</b>Back in that frame, place a point on the other daughter and change track_id from 2 to 3.</span></button></li>
+            <li><button type="button" data-f="7"><span><b>Repeat and commit</b>Follow each daughter until its next division and repeat. Commit when the lineage is complete.</span></button></li>
+          </ol>
+        </div>
+      </div>
+      <div class="grid2 stretch">
+        <div class="panel">
+          <h3>Start and automatic tracking</h3>
+          <p>Open <span class="ui">Tracking Annotator</span> and load a time series, for example <span class="ui">File &gt; Open Sample &gt; Segment Anything for Microscopy &gt; Tracking sample data</span>. Keep the <code>timeseries</code> layer at the bottom and compute the embeddings.</p>
+          <p>Prompts and the keys <kbd>S</kbd>, <kbd>T</kbd>, <kbd>C</kbd> and <kbd>Shift</kbd> <kbd>C</kbd> work exactly as in the Segmentation Annotator.</p>
+          <div class="sep">
+            <p>To skip the manual work, click <span class="ui">Automatic Tracking</span>. It segments and tracks all cells. Keep the mode on <code>sparse</code>, since tracking is mostly a light microscopy task, and refine the segmentation under <span class="ui">Advanced Settings</span>.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Commit and export</h3>
+          <p><span class="ui">Commit</span> shows the finished tracks in the <code>tracks</code> layer. Click <span class="ui">Export</span> to write detections and tracklets in one of three formats:</p>
+          <div class="chips"><span class="chip">CTC</span><span class="chip">GEFF</span><span class="chip">TrackMate XML</span></div>
+          <div class="sep">
+            <h4 style="margin-bottom:8px">Video tutorial</h4>
+            <p><a href="https://www.youtube.com/watch?v=1gg8OPHqOyc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=4">Tracking with Segment Anything for Microscopy</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASSIFIERS ================= -->
+<section id="classifiers">
+  <div class="wrap">
+    <div class="head">
+      <h2>Object and Pixel Classifier</h2>
+      <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one to see its steps.</p>
+      <div class="switch" role="group" aria-label="Choose classifier">
+        <button type="button" id="sw-obj" aria-pressed="true">Object Classifier</button>
+        <button type="button" id="sw-pix" aria-pressed="false">Pixel Classifier</button>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>It answers</dt><dd id="cf-q"></dd></div>
+      <div><dt>You need</dt><dd id="cf-need"></dd></div>
+      <div><dt>You get</dt><dd id="cf-get"></dd></div>
+    </dl>
+    <div class="stack">
+      <div class="grid57">
+        <div class="panel">
+          <ol class="cls-steps" id="cls-steps"></ol>
+        </div>
+        <figure class="shot panel" style="padding:16px">
+          <button type="button" class="shotbtn" id="cls-zoom" aria-label="Enlarge screenshot"><img id="cls-img" src="img/image2.webp" alt="" width="1500" height="942"></button>
+          <figcaption><span id="cls-cap"></span><span>Click to enlarge</span></figcaption>
+          <div class="stepnav">
+            <button class="kbtn" id="cls-prev" type="button">Previous step</button>
+            <button class="kbtn main" id="cls-next" type="button">Next step</button>
+          </div>
+        </figure>
+      </div>
+      <div class="grid2 stretch">
+        <div class="panel">
+          <h3>Choosing a model</h3>
+          <p>The <span class="ui">Model</span> dropdown offers the SAM2 models <span class="ui">Natural Images</span> and <span class="ui">Microscopy</span>. Tick <span class="ui">Advanced Models</span> under <span class="ui">Embedding Settings</span> to use features from SAM, SAM3, DINOv2, DINOv3, µSAM, PathoSAM, MedicoSAM or UNIv2.</p>
+          <p>The Pixel Classifier can also use classical image features, and AnyUp for a finer result. AnyUp is installed separately: <code>pip install git+https://github.com/wimmerth/anyup</code></p>
+        </div>
+        <div class="panel">
+          <h3>Improve and reuse</h3>
+          <p>A wrong prediction is not a problem: add strokes on the misclassified objects or regions and press <kbd>Shift</kbd> <kbd>T</kbd> again. <kbd>Shift</kbd> <kbd>C</kbd> clears your annotations.</p>
+          <p>The advanced options let you export a trained random forest and load it again. To classify many images, use the Batch Annotator with <span class="ui">Keep Classifier</span>, or run <code>micro_sam inference object-classification</code> or <code>micro_sam inference pixel-classification</code> in the terminal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BATCH ================= -->
+<section id="batch" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Batch Annotator</h2>
+      <p class="lede">One widget for a whole folder. It opens your files one after the other in the tool for your task and saves each result.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Works on</dt><dd>A folder of 2D images, 3D volumes or 2D time series</dd></div>
+      <div><dt>Tasks</dt><dd>Segmentation, tracking, object and pixel classification</dd></div>
+      <div><dt>You get</dt><dd>One result per file in your output folder</dd></div>
+    </dl>
+    <div class="stack">
+      <div class="grid2 stretch">
+        <figure class="widget">
+          <div class="widget-in">
+            <img src="img/batch-widget.webp" alt="The Batch Annotator widget with the fields Input Folder, pattern, Output Folder, Continue Annotation, Model, Task, Embedding Settings and the button Annotate Images" width="798" height="640">
+            <span class="mk" style="top:9%">1</span><span class="mk" style="top:18.6%">2</span><span class="mk" style="top:26.9%">3</span><span class="mk" style="top:34.7%">4</span><span class="mk" style="top:45.4%">5</span><span class="mk" style="top:64.4%">6</span><span class="mk" style="top:83.9%">7</span>
+          </div>
+        </figure>
+        <div class="panel">
+          <h3>Fill the widget from top to bottom</h3>
+          <ol class="bsteps" id="bsteps">
+            <li tabindex="0"><span><b>Input Folder.</b> Paste the folder path or use <span class="ui">Select Directory</span>.</span></li>
+            <li tabindex="0"><span><b>pattern.</b> Which files to include, for example <code>*.tif</code>.</span></li>
+            <li tabindex="0"><span><b>Output Folder.</b> Where the results are saved.</span></li>
+            <li tabindex="0"><span><b>Continue Annotation.</b> Ticked: resume where you stopped, finished files are skipped. Unticked: start from scratch.</span></li>
+            <li tabindex="0"><span><b>Model and Task.</b> Object classification also asks for the folder with your segmentations.</span></li>
+            <li tabindex="0"><span><b>Embedding Settings.</b> Optional. Tiling matters most for large images.</span></li>
+            <li tabindex="0"><span><b>Annotate Images.</b> Opens the first file.</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>While you annotate</h3>
+        <div class="grid2" style="gap:32px">
+          <div><h4 style="margin-bottom:6px">In each file</h4><p>The file opens in the tool for your task. For segmentation and tracking you work interactively or automatically, as described above. For the classifiers you paint first, then train and predict.</p></div>
+          <div><h4 style="margin-bottom:6px">Moving through the folder</h4><p>Press <kbd>N</kbd> to save and open the next image. In the classifier tasks, <kbd>Shift</kbd> <kbd>N</kbd> goes back one image, and <span class="ui">Keep Classifier</span> trains on all images you have annotated so far.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REFERENCE ================= -->
+<section id="reference">
+  <div class="wrap">
+    <div class="head">
+      <h2>Keys, models and commands</h2>
+      <p class="lede">Everything to look up while you work.</p>
+    </div>
+    <div class="stack">
+      <div class="keys">
+        <div class="panel">
+          <h3>Segmentation and tracking</h3>
+          <ul>
+            <li><span>Segment Object</span><span><kbd>S</kbd></span></li>
+            <li><span>Switch positive / negative</span><span><kbd>T</kbd></span></li>
+            <li><span>Commit</span><span><kbd>C</kbd></span></li>
+            <li><span>Clear Annotations</span><span><kbd>Shift</kbd> <kbd>C</kbd></span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Classifiers</h3>
+          <ul>
+            <li><span>Train and Predict</span><span><kbd>Shift</kbd> <kbd>T</kbd></span></li>
+            <li><span>Previous / next class</span><span><kbd>Alt</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd></span></li>
+            <li><span>Show or hide segmentation</span><span><kbd>Shift</kbd> <kbd>S</kbd></span></li>
+            <li><span>Clear Annotations</span><span><kbd>Shift</kbd> <kbd>C</kbd></span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Batch Annotator</h3>
+          <ul>
+            <li><span>Save, next image</span><span><kbd>N</kbd></span></li>
+            <li><span>Previous image (classifiers)</span><span><kbd>Shift</kbd> <kbd>N</kbd></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid2 stretch">
+        <div class="panel">
+          <h3>Models</h3>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>In the widget</th><th>Names</th><th>Use it for</th></tr></thead>
+              <tbody>
+                <tr><td><b>Microscopy</b></td><td><code>hvit_t_cells</code> (default), <code>hvit_s_cells</code>, <code>hvit_b_cells</code>, <code>hvit_l_cells</code></td><td>Cells and nuclei in light microscopy, neurites in EM, 2D and 3D. Larger models are more accurate.</td></tr>
+                <tr><td><b>Natural Images</b></td><td><code>hvit_t</code>, <code>hvit_s</code>, <code>hvit_b</code>, <code>hvit_l</code></td><td>Original SAM2. Interactive segmentation only, without the <code>apg</code>, <code>sparse</code> and <code>dense</code> modes.</td></tr>
+                <tr><td><b>Mitochondria (EM)</b></td><td><code>hvit_s_em_mito</code></td><td>Mitochondria in electron microscopy.</td></tr>
+                <tr><td><b>Nuclei (EM)</b></td><td><code>hvit_s_em_nuclei</code></td><td>Nuclei in electron microscopy.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-top:14px">Models download automatically the first time you use them.</p>
+        </div>
+        <div class="stack">
+          <div class="term">
+            <div class="term-top"><span>Without the GUI</span><button type="button" id="copy2">Copy commands</button></div>
+<pre id="cmd2" tabindex="0"><span class="c"># open a tool directly on a file</span>
+micro_sam annotator segmentation -i image.tif
+micro_sam annotator tracking -i timeseries.tif
+micro_sam annotator pixel-classification -i image.tif
+micro_sam annotator object-classification -i image.tif -s segmentation.tif
+micro_sam annotator batch -i images/ -o results/ --task segmentation
+
+<span class="c"># segment or track without napari</span>
+micro_sam inference segmentation -i image.tif -o segmentation.tif
+micro_sam inference tracking -i timeseries.tif -o tracking_result/
+
+<span class="c"># compute embeddings once, reuse them later</span>
+micro_sam precompute-embeddings -i image.tif -e embeddings.zarr -m hvit_t_cells
+
+<span class="c"># finetune on your own images and labels</span>
+micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --mode joint</pre>
+          </div>
+          <div class="callout">Every command lists its options with <code>--help</code>. Training inside napari was removed in version 2, use <code>micro_sam train</code> instead.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section id="help" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Found a bug?</h2>
+      <p class="lede">µSAM² changes quickly. Go through the list before you report. It saves everyone a round of questions.</p>
+    </div>
+    <div class="grid75 stretch">
+      <div class="panel">
+        <h3>Before you report</h3>
+        <ul class="check" id="check">
+          <li><label for="c1"><input type="checkbox" id="c1"><span>I use a fresh environment with the recommended version.</span></label></li>
+          <li><label for="c2"><input type="checkbox" id="c2"><span>I updated to the latest version and the problem is still there.</span></label></li>
+          <li><label for="c3"><input type="checkbox" id="c3"><span>I can reproduce it several times, with the same images and the same combination of modes.</span></label></li>
+          <li><label for="c4"><input type="checkbox" id="c4"><span>I noted my hardware, operating system and RAM.</span></label></li>
+          <li><label for="c5"><input type="checkbox" id="c5"><span>I copied the full error trace from the terminal and from napari.</span></label></li>
+          <li><label for="c6"><input type="checkbox" id="c6"><span>I checked that no existing issue describes the same problem.</span></label></li>
+        </ul>
+        <p class="meter" id="meter" aria-live="polite">0 of 6 checked</p>
+        <div class="sep">
+          <div class="term">
+            <div class="term-top"><span>Report template</span><button type="button" id="copy3">Copy template</button></div>
+<pre id="tpl" tabindex="0">What happened:
+
+Steps to reproduce:
+1.
+
+Images used:
+Tool and modes (for example Segmentation Annotator, automatic, apg):
+micro_sam version (micro_sam --version):
+Hardware, operating system, RAM:
+
+Full error trace from the terminal and napari:
+</pre>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Where to report and read more</h3>
+        <ul class="links">
+          <li><a href="https://github.com/computational-cell-analytics/SAM2_Experiments">Open an issue in SAM2_Experiments</a><span>For members of the test group. Include everything from the list.</span></li>
+          <li><a href="mailto:anwai.archit@uni-goettingen.de">Write to Anwai Archit</a><span>If you have no access to the repository: anwai.archit@uni-goettingen.de</span></li>
+          <li><b>Something fundamentally unclear?</b><span>Ask Anwai or Constantin directly.</span></li>
+          <li><a href="https://computational-cell-analytics.github.io/micro-sam/micro_sam.html">Full micro-sam documentation</a><span>Python library, finetuning, FAQ and all settings in detail.</span></li>
+          <li><a href="https://github.com/computational-cell-analytics/micro-sam">Source code on GitHub</a><span>computational-cell-analytics/micro-sam</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="logo/musam2-horizontal.svg" alt="µSAM²" width="77" height="36">
+    <span>Based on the µSAM² usage notes of the Computational Cell Analytics group and the official micro-sam documentation.</span>
+  </div>
+</footer>
+
+<dialog id="zoom" aria-label="Enlarged screenshot">
+  <img id="zoom-img" src="" alt="">
+  <button type="button" id="zoom-close">Close</button>
+</dialog>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function $(id){return document.getElementById(id);}
+  function empty(n){while(n.firstChild)n.removeChild(n.firstChild);}
+
+  /* ---------- segmentation demos (hero and playground share one engine) ---------- */
+  var CELLS=[[95,90,.2,10],[250,70,.17,140],[420,95,.22,-30],[441,226,.16,80],[340,205,.24,200],[165,215,.21,-60],[70,318,.16,35],[250,322,.19,110],[500,332,.19,-15]];
+  var PAIR={4:3,3:4}, MISSED=[1,6], demos=[], lastDemo=null;
+
+  function makeDemo(root){
+    function q(s){return root.querySelector(s);}
+    var svg=q('.stage'), gC=q('.g-cells'), gP=q('.g-prompts'), gV=q('.g-preview'), hintEl=q('.hint');
+    var flow=q('.flow'), tasks=root.querySelectorAll('.tasks li'), batchedEl=q('.batched'), full=!!batchedEl;
+    var st={mode:'pos',tool:'point',prompts:[],cur:[],auto:[],done:{},leak:false,flags:{},autoUsed:false}, nodes=[], drag=null;
+    var api={root:root,visible:false};
+
+    CELLS.forEach(function(c,i){
+      var u=el('use',{href:'#blob',transform:'translate('+c[0]+' '+c[1]+') rotate('+c[3]+') scale('+c[2]+')','class':'cell','data-i':i,tabindex:'0',role:'button','aria-label':'Cell '+(i+1)});
+      u.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();lastDemo=api;addPoint(c[0],c[1],i);}});
+      gC.appendChild(u);nodes.push(u);
+    });
+    function pt(ev){var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+    function hint(h){hintEl.innerHTML=h;}
+    function radius(i){return 205*CELLS[i][2];}
+    function inCell(i,x,y){var dx=x-CELLS[i][0],dy=y-CELLS[i][1];return dx*dx+dy*dy<radius(i)*radius(i);}
+
+    svg.addEventListener('pointerdown',function(ev){
+      if(ev.button)return; lastDemo=api;
+      var p=pt(ev), ci=ev.target.getAttribute&&ev.target.getAttribute('data-i');
+      drag={x:p.x,y:p.y,cell:ci===null||ci===undefined?-1:+ci,pts:[[p.x,p.y]]};
+      if(st.tool!=='point'){try{svg.setPointerCapture(ev.pointerId);}catch(e){} ev.preventDefault();}
+    });
+    svg.addEventListener('pointermove',function(ev){
+      if(!drag||st.tool==='point')return;
+      var p=pt(ev); empty(gV);
+      if(st.tool==='box'){gV.appendChild(el('rect',boxAttr(drag.x,drag.y,p.x,p.y)));}
+      else{drag.pts.push([p.x,p.y]);gV.appendChild(el('path',{d:pathD(drag.pts),fill:'none',stroke:st.mode==='pos'?'#237A62':'#B54A2E','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.7}));}
+    });
+    svg.addEventListener('pointerup',function(ev){
+      if(!drag)return; var p=pt(ev), d=drag; drag=null; empty(gV);
+      if(st.tool==='point'){addPoint(p.x,p.y,d.cell);}
+      else if(st.tool==='box'){
+        if(Math.abs(p.x-d.x)<10||Math.abs(p.y-d.y)<10){hint('Hold the mouse button and <b>drag</b> to draw a box around a cell.');return;}
+        addBox(Math.min(d.x,p.x),Math.min(d.y,p.y),Math.abs(p.x-d.x),Math.abs(p.y-d.y));
+      }else{
+        if(d.pts.length<4){hint('Hold the mouse button and <b>drag</b> to draw a line across a cell.');return;}
+        addScribble(d.pts);
+      }
+    });
+    svg.addEventListener('pointercancel',function(){drag=null;empty(gV);});
+    function boxAttr(x1,y1,x2,y2){return {x:Math.min(x1,x2),y:Math.min(y1,y2),width:Math.abs(x2-x1),height:Math.abs(y2-y1),rx:3,fill:'none',stroke:'#221D33','stroke-width':2.5,'stroke-dasharray':'9 6'};}
+    function pathD(pts){return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join('L');}
+
+    function unleak(){if(st.leak){st.leak=false;st.cur=[];}}
+    function addPoint(x,y,cell){
+      if(cell>=0&&st.done[cell]){hint('This cell is already committed. Pick another one.');return;}
+      unleak();st.prompts.push({kind:'point',x:x,y:y,type:st.mode,cell:cell});draw();
+      hint(st.mode==='pos'?'Point placed. Press <b>S</b> to segment the object.':'Negative point placed. Press <b>S</b> to update the mask.');
+    }
+    function addBox(x,y,w,h){
+      var best=-1,bd=1e9,cx=x+w/2,cy=y+h/2;
+      CELLS.forEach(function(c,i){if(st.done[i])return;if(c[0]>x&&c[0]<x+w&&c[1]>y&&c[1]<y+h){var d=Math.hypot(c[0]-cx,c[1]-cy);if(d<bd){bd=d;best=i;}}});
+      unleak();st.prompts.push({kind:'box',x:x,y:y,w:w,h:h,cell:best});draw();
+      hint(best<0?'No cell lies inside this box. Clear with <b>Shift + C</b> and draw the box around a whole cell.':'Box drawn. Press <b>S</b> to segment the object inside it.');
+    }
+    function addScribble(pts){
+      var hit=[];pts.forEach(function(p){CELLS.forEach(function(c,i){if(!st.done[i]&&hit.indexOf(i)<0&&inCell(i,p[0],p[1]))hit.push(i);});});
+      unleak();st.prompts.push({kind:'scribble',pts:pts,type:st.mode,cells:hit});draw();
+      hint(st.mode==='pos'?(hit.length?'Scribble drawn. Press <b>S</b> to segment the object.':'The scribble touches no cell. Draw it across a cell.'):'Negative scribble drawn. Press <b>S</b> to update the mask.');
+    }
+    function segment(){
+      if(!st.prompts.length){hint(full?'Add a prompt first: click, drag a box or scribble on a cell.':'Place a prompt first: click a cell.');return;}
+      var pos=[],neg={},seen={},hasScr=false,hasBox=false;
+      st.prompts.forEach(function(p){
+        if(p.kind==='point'){if(p.cell>=0){if(p.type==='pos')pos.push({c:p.cell,k:'point'});else neg[p.cell]=1;}}
+        else if(p.kind==='box'){hasBox=true;if(p.cell>=0)pos.push({c:p.cell,k:'box'});}
+        else{hasScr=true;if(p.type==='pos'){if(p.cells.length)pos.push({c:p.cells[0],k:'scribble'});}else p.cells.forEach(function(c){neg[c]=1;});}
+      });
+      var tg=pos.filter(function(t){if(neg[t.c]||st.done[t.c]||seen[t.c])return false;seen[t.c]=1;return true;});
+      var batched=batchedEl&&batchedEl.checked, note='';
+      if(batched&&hasScr){batched=false;if(tg.length>1)note='Batched does not work with scribbles, so only one object was segmented. ';}
+      if(!batched&&tg.length>1){note=note||(full?'Without <b>Batched</b>, all prompts describe one object, so only the first cell was segmented. ':'One object at a time: only the first cell was segmented. ');tg=[tg[0]];}
+      st.cur=tg.map(function(t){return t.c;});st.leak=false;
+      tg.forEach(function(t){var pr=PAIR[t.c];if(t.k==='point'&&pr!==undefined&&st.cur.indexOf(pr)<0&&!st.done[pr]&&!neg[pr]){st.cur.push(pr);st.leak=true;}});
+      if(st.cur.length&&!st.leak){if(hasBox)st.flags.box=1;if(hasScr)st.flags.scribble=1;if(batched&&st.cur.length>=3)st.flags.batched=1;}
+      draw();
+      if(st.leak){hint('The two cells touch, so the mask spilled onto the neighbour. Press <b>T</b>, click the neighbour to add a negative point, then press <b>S</b> again.'+(full?' A box around one cell avoids this.':''));return;}
+      hint(st.cur.length?note+'Mask predicted. Press <b>C</b> to commit it.':'No object found. Positive prompts belong on the cell, negative prompts next to it.');
+    }
+    function commit(){
+      var n;
+      if(st.cur.length){st.cur.forEach(function(i){st.done[i]=1;});st.auto=st.auto.filter(function(i){return !st.done[i];});}
+      else if(st.auto.length){st.auto.forEach(function(i){st.done[i]=1;});st.auto=[];st.autoUsed=true;}
+      else{hint('Nothing to commit yet. Press <b>S</b> to segment first.');return;}
+      st.cur=[];st.prompts=[];st.leak=false;setMode('pos');
+      n=Object.keys(st.done).length;
+      if(n===CELLS.length&&st.autoUsed)st.flags.auto=1;
+      draw();
+      if(n===CELLS.length){hint(full?'All cells are in <b>committed_objects</b>. In napari you would now save that layer.':'All nine cells are committed. That is the whole loop: prompt, segment, commit.');return;}
+      hint(n+(n===1?' object':' objects')+' committed. '+(st.autoUsed&&full?'Now add the missed cells with prompts.':'Click the next cell.'));
+    }
+    function auto(){
+      st.prompts=[];st.cur=[];st.leak=false;
+      st.auto=CELLS.map(function(c,i){return i;}).filter(function(i){return !st.done[i]&&MISSED.indexOf(i)<0;});
+      draw();
+      hint(st.auto.length?'Automatic Segmentation found '+st.auto.length+' cells and missed some. Press <b>C</b> to commit the result, then add the missed cells with prompts.':'Automatic Segmentation found nothing new. Add the remaining cells with prompts.');
+    }
+    function clearAll(all){st.prompts=[];st.cur=[];st.leak=false;if(all){st.done={};st.auto=[];st.flags={};st.autoUsed=false;}setMode('pos');draw();hint(start());}
+    function start(){return full?'Choose a prompt tool, then click, drag a box or scribble on a cell.':'Start here: click any cell to place a <b>positive point</b>.';}
+    function setMode(m){st.mode=m;q('.mode-label').textContent='Prompt: '+(m==='pos'?'positive':'negative');}
+    function toggle(){setMode(st.mode==='pos'?'neg':'pos');hint(st.mode==='pos'?'Next prompt is <b>positive</b>: mark the object.':'Next prompt is <b>negative</b>: mark what does not belong to the object.'+(st.tool==='box'?' Boxes are always positive, switch to Points or Scribble.':''));}
+    function draw(){
+      if(flow){var on=st.leak?0:st.cur.length?2:st.prompts.length?1:0;Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===on?'on':'';});}
+      Array.prototype.forEach.call(tasks,function(li){li.className=st.flags[li.getAttribute('data-flag')]?'ok':'';});
+      nodes.forEach(function(n,i){n.setAttribute('class','cell'+(st.done[i]?' done':st.cur.indexOf(i)>=0?' current':st.auto.indexOf(i)>=0?' auto':''));});
+      empty(gP);
+      st.prompts.forEach(function(p){
+        if(p.kind==='box'){var r=el('rect',boxAttr(p.x,p.y,p.x+p.w,p.y+p.h));r.setAttribute('pointer-events','none');gP.appendChild(r);}
+        else if(p.kind==='scribble'){gP.appendChild(el('path',{d:pathD(p.pts),fill:'none',stroke:p.type==='pos'?'#237A62':'#B54A2E','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}));}
+        else{
+          var g=el('g',{transform:'translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')','pointer-events':'none'});
+          g.appendChild(el('circle',{r:11,fill:p.type==='pos'?'#4A9E80':'#E97A59',stroke:'#FBF2E9','stroke-width':2.5}));
+          g.appendChild(el('path',{d:p.type==='pos'?'M-5 0H5M0-5V5':'M-5 0H5',stroke:'#FBF2E9','stroke-width':3,'stroke-linecap':'round'}));
+          gP.appendChild(g);
+        }
+      });
+    }
+    var acts={seg:segment,commit:commit,toggle:toggle,clear:function(){clearAll(false);},reset:function(){clearAll(true);},auto:auto};
+    Array.prototype.forEach.call(root.querySelectorAll('[data-act]'),function(b){b.addEventListener('click',function(){lastDemo=api;acts[b.getAttribute('data-act')]();});});
+    Array.prototype.forEach.call(root.querySelectorAll('input[type=radio]'),function(r){r.addEventListener('change',function(){
+      st.tool=r.value;svg.style.touchAction=st.tool==='point'?'manipulation':'none';lastDemo=api;
+      hint(st.tool==='point'?'Points: click on a cell. Press <b>T</b> first for a negative point.':st.tool==='box'?'Box: hold the mouse button and drag a rectangle around one cell.':'Scribble: hold the mouse button and draw a rough line across a cell.');
+    });});
+    api.key=function(ev){var k=ev.key.toLowerCase();if(k==='s')segment();else if(k==='t')toggle();else if(k==='c'){ev.shiftKey?clearAll(false):commit();}};
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){api.visible=e[0].isIntersecting;},{threshold:.25}).observe(root);}else api.visible=true;
+    hint(start());draw();demos.push(api);
+  }
+  makeDemo($('demo-hero'));makeDemo($('demo-lab'));
+  document.addEventListener('keydown',function(ev){
+    if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+    var t=ev.target.tagName, ty=ev.target.type;if(t==='TEXTAREA'||t==='SELECT'||(t==='INPUT'&&ty!=='radio'&&ty!=='checkbox'))return;
+    var d=lastDemo&&lastDemo.visible?lastDemo:demos.filter(function(x){return x.visible;})[0];
+    if(d)d.key(ev);
+  });
+
+  /* ---------- install configurator ---------- */
+  var MAMBA={
+    linux:'mamba create -n micro-sam -c conda-forge "micro_sam>=2" python=3.12 "pytorch=*=cuda*" "cuda-version=12"',
+    win:'mamba create -n micro-sam -c conda-forge "micro_sam>=2" python=3.12 "pytorch=*=cuda*"',
+    cpu:'mamba create -n micro-sam -c conda-forge "micro_sam>=2" python=3.12'
+  };
+  function C(s){return '<span class="c"># '+s+'</span>';}
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function build(){
+    var hw=document.querySelector('input[name=hw]:checked').value, how=document.querySelector('input[name=how]:checked').value, L=[], note='';
+    if(how==='mamba'){
+      L=[C('1. create a fresh environment (not in base)'),esc(MAMBA[hw]),'',C('2. activate it'),'mamba activate micro-sam','',C(hw==='cpu'?'3. check the installation':'3. check that the GPU is found'),'micro_sam info','',C('4. start napari'),'napari'];
+      note='<b>Before you start:</b> install Miniforge 25.3.1 or newer, it provides the <code>mamba</code> command. Use only the conda-forge channel.';
+    }else if(how==='pip'){
+      L=[C('1. create a Python 3.12 environment, here with uv'),'uv venv --python 3.12',''];
+      if(hw==='win')L.push(C('2. Windows with NVIDIA GPU: install PyTorch first'),'uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126','',C('3. install µSAM²'),'uv pip install micro_sam','',C('4. check the GPU and start napari'),'micro_sam info','napari');
+      else L.push(C('2. install µSAM²'),'uv pip install micro_sam','',C('3. check the installation and start napari'),'micro_sam info','napari');
+      note=hw==='cpu'?'<b>Note:</b> on an Intel Mac, use mamba instead of pip.':hw==='linux'?'<b>Note:</b> older GPUs such as the V100 need PyTorch from the cu126 index, installed before micro_sam.':'<b>Note:</b> with pip you manage the Python environment yourself.';
+    }else{
+      L=[C('1. get the code'),'git clone https://github.com/computational-cell-analytics/micro-sam','cd micro-sam','',C('2. create and activate the environment'),'conda env create -f environment.yaml','conda activate sam2','',C('3. install micro_sam in editable mode'),'pip install --no-deps -e .','',C('4. start napari'),'napari'];
+      note='<b>For developers and testers.</b> To test a specific pre-release, check out its tag after step 1, for example <code>git checkout v2.0.0a1</code>.';
+    }
+    $('cmd').innerHTML=L.join('\n');$('cfg-note').innerHTML=note;
+    $('term-title').textContent=how==='mamba'?'Terminal, mamba':how==='pip'?'Terminal, pip':'Terminal, from source';
+  }
+  $('cfg').addEventListener('change',build);build();
+  function copier(btn,pre,keepAll){
+    var label=btn.textContent;
+    btn.addEventListener('click',function(){
+      var txt=keepAll?pre.innerText:pre.innerText.split('\n').filter(function(l){return l.trim()&&l.trim().charAt(0)!=='#';}).join('\n');
+      function ok(){btn.textContent='Copied';setTimeout(function(){btn.textContent=label;},1600);}
+      function fallback(){var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected, now copy';setTimeout(function(){btn.textContent=label;},2600);}
+      try{navigator.clipboard.writeText(txt).then(ok,fallback);}catch(e){fallback();}
+    });
+  }
+  copier($('copy'),$('cmd'));copier($('copy2'),$('cmd2'));copier($('copy3'),$('tpl'),true);
+
+  /* ---------- tracking ---------- */
+  var gT=$('trk-cells'), gL=$('trk-lineage'), COL={1:'#3F3378',2:'#237A62',3:'#F2A285'}, TXT={1:'#3F3378',2:'#237A62',3:'#B54A2E'};
+  function fx(t){return 70+t*60;}
+  (function(){
+    var y1=268,y2=246,y3=290;
+    gL.appendChild(el('path',{d:'M'+fx(0)+' '+y1+'H'+fx(3),stroke:COL[1],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
+    gL.appendChild(el('path',{d:'M'+fx(3)+' '+y1+'C'+(fx(3)+30)+' '+y1+' '+(fx(4)-30)+' '+y2+' '+fx(4)+' '+y2+'H'+fx(7),stroke:COL[2],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
+    gL.appendChild(el('path',{d:'M'+fx(3)+' '+y1+'C'+(fx(3)+30)+' '+y1+' '+(fx(4)-30)+' '+y3+' '+fx(4)+' '+y3+'H'+fx(7),stroke:COL[3],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
+    [[1,fx(0)-56,y1+5],[2,fx(7)+10,y2+5],[3,fx(7)+10,y3+5]].forEach(function(a){var t=el('text',{x:a[1],y:a[2],fill:TXT[a[0]],'font-weight':'bold'});t.textContent='id '+a[0];gL.appendChild(t);});
+    for(var t=0;t<8;t++){var tx=el('text',{x:fx(t),y:322,'text-anchor':'middle',fill:'#4A4559'});tx.textContent='t'+t;gL.appendChild(tx);}
+    gL.appendChild(el('line',{id:'cursor',x1:fx(0),x2:fx(0),y1:228,y2:306,stroke:'#221D33','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+  })();
+  var dbtns=$('dsteps').querySelectorAll('button'), fr=$('frame');
+  function frame(t){
+    empty(gT);
+    function cell(x,y,s,r,id,ly){
+      gT.appendChild(el('use',{href:'#blob',transform:'translate('+x+' '+y+') rotate('+r+') scale('+s+')',fill:COL[id],'fill-opacity':.92}));
+      var tx=el('text',ly?{x:x,y:y+ly,'text-anchor':'middle','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]}:{x:x+46,y:y+5,'text-anchor':'start','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]});tx.textContent='track_id '+id;gT.appendChild(tx);
+    }
+    if(t<=3)cell(80+t*55,96,.19+(t===3?.02:0),20+t*12,1,74);
+    else{var d=t-3;cell(235+d*42,100-(24+d*9),.13,40+d*10,2,0);cell(235+d*42,100+(24+d*9),.13,200-d*10,3,0);}
+    $('cursor').setAttribute('x1',fx(t));$('cursor').setAttribute('x2',fx(t));
+    $('frame-n').textContent='t'+t;$('r-state').textContent=t===3?'division':'track';$('r-id').textContent=t<=3?'1':'2 and 3';
+    var on=t<=2?[0]:t===3?[1]:t===4?[2,3]:[4];
+    Array.prototype.forEach.call(dbtns,function(b,i){b.className=on.indexOf(i)>=0?'on':'';});
+    fr.value=t;$('f-prev').disabled=t===0;$('f-next').disabled=t===7;
+  }
+  fr.addEventListener('input',function(){frame(+fr.value);});
+  $('f-prev').onclick=function(){frame(Math.max(0,+fr.value-1));};
+  $('f-next').onclick=function(){frame(Math.min(7,+fr.value+1));};
+  Array.prototype.forEach.call(dbtns,function(b){b.addEventListener('click',function(){frame(+b.getAttribute('data-f'));});});
+  frame(0);
+
+  /* ---------- classifiers ---------- */
+  var MENU='Choose Plugins > Segment Anything for Microscopy > ';
+  var CLS={
+    obj:{q:'What kind of object is this? For example: which cell type.',need:'An image and an instance segmentation of it',get:'A class for every object, in the prediction layer',steps:[
+      {h:'Open the Object Classifier',d:MENU+'Object Classifier. The widget opens on the right.',img:'image2',alt:'Empty napari window with the Object Classifier widget on the right',cap:'The widget: Image Layer, Model, Segmentation and Train and Predict.'},
+      {h:'Load an image and its segmentation',d:'Open the image and an instance segmentation of the same image, for example one you made with the Segmentation Annotator. Keep the image layer at the bottom, then click Compute Embeddings.',img:'image9',alt:'napari showing a LiveCell image with a colourful instance segmentation overlay',cap:'Image and segmentation are loaded.'},
+      {h:'Paint a few objects per class',d:'Pick your segmentation in the Segmentation dropdown. Select the annotations layer and the paint brush, then scribble over a few objects of class 1. For the next class, click Add Class or raise the label number, and scribble again. Alt + Left and Alt + Right switch between classes.',img:'image7',alt:'A brown brush stroke across one segmented cell in napari',cap:'One stroke marks an object as class 1.'},
+      {h:'Train and Predict',d:'Press Shift + T or click Train and Predict. A random forest is trained and every object gets a class. Wrong somewhere? Add strokes there and train again.',img:'image3',alt:'Prediction layer where each segmented cell is coloured brown or blue by class',cap:'Each object now belongs to class 1 or class 2.'}
+    ]},
+    pix:{q:'Which region is which? For example: cells and background, or tissue types.',need:'Only an image',get:'A class for every pixel, in the prediction layer',steps:[
+      {h:'Open the Pixel Classifier',d:MENU+'Pixel Classifier. The widget opens on the right.',img:'image1',alt:'Empty napari window with the Pixel Classifier widget on the right',cap:'The widget: Image Layer, Model and Train and Predict.'},
+      {h:'Load an image',d:'Open your image or the LiveCell sample. Keep the image layer at the bottom, then click Compute Embeddings.',img:'image4',alt:'napari showing a grey LiveCell phase contrast image with the Pixel Classifier widget',cap:'The LiveCell sample image is loaded.'},
+      {h:'Paint strokes on each structure',d:'Select the annotations layer and the paint brush and draw lines on structures of class 1. For the next class, click Add Class or raise the label number, and draw again. Alt + Left and Alt + Right switch between classes. Here: cells and background.',img:'image6',alt:'Brown strokes on cells and blue strokes on background in the LiveCell image',cap:'Brown strokes mark cells, blue strokes mark background.'},
+      {h:'Train and Predict',d:'Press Shift + T or click Train and Predict. A random forest is trained and every pixel gets a class. Wrong somewhere? Add strokes there and train again.',img:'image8',alt:'Prediction layer with every pixel coloured brown or blue',cap:'Every pixel now belongs to one of the two classes.'}
+    ]}
+  };
+  var which='obj', step=0, list=$('cls-steps');
+  function renderCls(){
+    var c=CLS[which];empty(list);
+    c.steps.forEach(function(s,i){
+      var li=document.createElement('li'), b=document.createElement('button');
+      b.type='button';b.setAttribute('aria-pressed',i===step?'true':'false');
+      b.innerHTML='<span class="n">'+(i+1)+'</span><span><b>'+esc(s.h)+'</b><span class="d">'+esc(s.d)+'</span></span>';
+      b.addEventListener('click',function(){step=i;renderCls();});
+      li.appendChild(b);list.appendChild(li);
+    });
+    var s=c.steps[step], im=$('cls-img');
+    im.src='img/'+s.img+'.webp';im.alt=s.alt;im.setAttribute('data-full','img/'+s.img+'-full.webp');
+    $('cls-cap').textContent='Step '+(step+1)+' of 4. '+s.cap;
+    $('cf-q').textContent=c.q;$('cf-need').textContent=c.need;$('cf-get').textContent=c.get;
+    $('sw-obj').setAttribute('aria-pressed',which==='obj');$('sw-pix').setAttribute('aria-pressed',which==='pix');
+    $('cls-prev').disabled=step===0;$('cls-next').disabled=step===3;
+  }
+  $('sw-obj').onclick=function(){which='obj';step=0;renderCls();};
+  $('sw-pix').onclick=function(){which='pix';step=0;renderCls();};
+  $('cls-prev').onclick=function(){if(step>0){step--;renderCls();}};
+  $('cls-next').onclick=function(){if(step<3){step++;renderCls();}};
+  renderCls();
+  var dlg=$('zoom');
+  $('cls-zoom').onclick=function(){var im=$('cls-img');$('zoom-img').src=im.getAttribute('data-full');$('zoom-img').alt=im.alt;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
+  $('zoom-close').onclick=function(){if(dlg.close)dlg.close();else dlg.removeAttribute('open');};
+  dlg.addEventListener('click',function(ev){if(ev.target===dlg&&dlg.close)dlg.close();});
+
+  /* ---------- batch markers ---------- */
+  var mks=document.querySelectorAll('.mk'), bl=$('bsteps').children;
+  Array.prototype.forEach.call(bl,function(li,i){
+    function on(){Array.prototype.forEach.call(mks,function(m,j){m.className='mk'+(i===j?' on':'');});}
+    function off(){mks[i].className='mk';}
+    li.addEventListener('mouseenter',on);li.addEventListener('focus',on);li.addEventListener('mouseleave',off);li.addEventListener('blur',off);
+  });
+
+  /* ---------- bug checklist ---------- */
+  var boxes=$('check').querySelectorAll('input');
+  function meter(){var n=0;Array.prototype.forEach.call(boxes,function(b){if(b.checked)n++;});var m=$('meter');m.textContent=n===boxes.length?'All 6 checked. You are ready to report.':n+' of 6 checked';m.className='meter'+(n===boxes.length?' ready':'');}
+  $('check').addEventListener('change',meter);meter();
+
+  /* ---------- nav highlight ---------- */
+  if('IntersectionObserver' in window){
+    var links={};Array.prototype.forEach.call(document.querySelectorAll('.nav a.link'),function(a){links[a.getAttribute('href').slice(1)]=a;});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in links)links[k].removeAttribute('aria-current');links[e.target.id].setAttribute('aria-current','true');}});},{rootMargin:'-45% 0px -50% 0px'});
+    for(var id in links){var s=$(id);if(s)io.observe(s);}
+  }
+})();
+</script>
+</body>
+</html>
