@@ -125,7 +125,7 @@ section{padding:84px 0}
 .stage{width:100%; border-radius:var(--r-ctl); background:var(--tile); touch-action:manipulation; cursor:crosshair; user-select:none; -webkit-user-select:none}
 .stage .cell{fill:var(--n300); transition:fill .2s}
 .stage .cell:hover{fill:#a8a2b4}
-.stage .cell.auto{fill-opacity:.55; stroke:var(--ink); stroke-width:3; stroke-dasharray:14 9}
+.stage .cell.auto{fill-opacity:.82; stroke:var(--ink); stroke-width:3; stroke-dasharray:14 9}
 .stage .cell.current{fill:rgba(90,75,153,.5); stroke:var(--purple-700); stroke-width:4}
 .stage .cell.done{stroke:none}
 .stage .cell:focus-visible{outline:none; stroke:var(--ink); stroke-width:5; stroke-dasharray:10 6}
@@ -373,7 +373,7 @@ footer img{height:36px; width:auto}
           <span><i class="sw" style="background:var(--teal-500)"></i>positive point</span>
           <span><i class="sw" style="background:var(--coral-500)"></i>negative point</span>
           <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current mask</span>
-          <span><i class="sw3"><i style="background:#3F3378"></i><i style="background:#237A62"></i><i style="background:#F2A285"></i></i>committed objects, one colour each</span>
+          <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed objects, one colour each</span>
         </div>
       </div>
       <div class="lab-side">
@@ -574,7 +574,7 @@ footer img{height:36px; width:auto}
             <span><i class="sw" style="border:2px dashed var(--ink)"></i>prompts</span>
             <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
             <span><i class="sw" style="background:var(--n100); border:2px dashed var(--ink)"></i>auto_segmentation</span>
-            <span><i class="sw3"><i style="background:#3F3378"></i><i style="background:#237A62"></i><i style="background:#F2A285"></i></i>committed_objects, one colour per object</span>
+            <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed_objects, one colour per object</span>
           </div>
         </div>
         <div class="lab-side">
@@ -1031,7 +1031,7 @@ Full error trace from the terminal and napari:
   /* ---------- segmentation demos (hero and playground share one engine) ---------- */
   var CELLS=[[95,90,.2,10],[250,70,.17,140],[420,95,.22,-30],[441,226,.16,80],[340,205,.24,200],[165,215,.21,-60],[70,318,.16,35],[250,322,.19,110],[500,332,.19,-15]];
   var PAIR={4:3,3:4}, MISSED=[1,6], demos=[], lastDemo=null;
-  var PAL=['#3F3378','#237A62','#F2A285','#9D92CC','#E2B54E','#B54A2E','#8FCCB4','#8A661A','#4A9E80'];
+  var PAL=['#5A4B99','#4A9E80','#E97A59','#3F3378','#237A62','#B54A2E','#C99A2E','#7A2E1B','#8A661A'];
 
   function makeDemo(root){
     function q(s){return root.querySelector(s);}
@@ -1065,6 +1065,7 @@ Full error trace from the terminal and napari:
     });
     svg.addEventListener('pointerup',function(ev){
       if(!drag)return; var p=pt(ev), d=drag; drag=null; empty(gV);
+      if(document.activeElement&&document.activeElement.blur&&svg.contains(document.activeElement))document.activeElement.blur();
       if(st.tool==='point'){addPoint(p.x,p.y,d.cell);}
       else if(st.tool==='box'){
         if(Math.abs(p.x-d.x)<10||Math.abs(p.y-d.y)<10){hint('Hold the mouse button and <b>drag</b> to draw a box around a cell.');return;}
@@ -1208,7 +1209,7 @@ Full error trace from the terminal and napari:
   copier($('copy'),$('cmd'));copier($('copy2'),$('cmd2'));copier($('copy3'),$('tpl'),true);
 
   /* ---------- tracking ---------- */
-  var gT=$('trk-cells'), gL=$('trk-lineage'), COL={1:'#3F3378',2:'#237A62',3:'#F2A285'}, TXT={1:'#3F3378',2:'#237A62',3:'#B54A2E'};
+  var gT=$('trk-cells'), gL=$('trk-lineage'), COL={1:'#5A4B99',2:'#4A9E80',3:'#E97A59'}, TXT={1:'#3F3378',2:'#237A62',3:'#B54A2E'};
   function fx(t){return 70+t*60;}
   (function(){
     var y1=268,y2=246,y3=290;
