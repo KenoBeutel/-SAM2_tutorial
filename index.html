@@ -88,6 +88,17 @@ section{padding:84px 0}
 .panel p{color:var(--text-2); font-size:.98rem}
 .panel p + p{margin-top:12px}
 .panel .sep{margin-top:22px; padding-top:20px; border-top:1px solid var(--line)}
+.sheet{background:var(--card); border:1px solid var(--line); border-radius:var(--r-card); padding:6px 32px}
+.row{display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px; padding:30px 0}
+.row + .row{border-top:1px solid var(--line)}
+.row-h p{font-size:.9rem; color:var(--text-2); margin-top:6px}
+.body{max-width:70ch; min-width:0}
+.body > * + *{margin-top:14px}
+.body > p{color:var(--text-2); font-size:1rem}
+.body .term{margin-top:4px}
+.sw3{display:inline-flex; gap:2px}
+.sw3 i{width:7px; height:14px; display:block}
+.sw3 i:first-child{border-radius:4px 0 0 4px} .sw3 i:last-child{border-radius:0 4px 4px 0}
 .facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin-bottom:var(--gap)}
 .facts div{padding:2px 0 2px 16px; border-left:3px solid var(--purple-500)}
 .facts dt{font-size:.85rem; font-weight:700; color:var(--purple-700)}
@@ -114,9 +125,9 @@ section{padding:84px 0}
 .stage{width:100%; border-radius:var(--r-ctl); background:var(--tile); touch-action:manipulation; cursor:crosshair; user-select:none; -webkit-user-select:none}
 .stage .cell{fill:var(--n300); transition:fill .2s}
 .stage .cell:hover{fill:#a8a2b4}
-.stage .cell.auto{fill:var(--purple-300); stroke:var(--purple-700); stroke-width:3; stroke-dasharray:14 9}
+.stage .cell.auto{fill-opacity:.55; stroke:var(--ink); stroke-width:3; stroke-dasharray:14 9}
 .stage .cell.current{fill:rgba(90,75,153,.5); stroke:var(--purple-700); stroke-width:4}
-.stage .cell.done{fill:var(--purple-700); stroke:none}
+.stage .cell.done{stroke:none}
 .stage .cell:focus-visible{outline:none; stroke:var(--ink); stroke-width:5; stroke-dasharray:10 6}
 .layers{display:flex; flex-wrap:wrap; gap:6px 16px; font:400 .78rem var(--mono); color:var(--text-2)}
 .layers span{display:inline-flex; align-items:center; gap:7px}
@@ -301,6 +312,8 @@ footer img{height:36px; width:auto}
   .nav .wrap{gap:12px; padding:0 16px}
   .wrap{padding:0 18px}
   .panel{padding:22px}
+  .sheet{padding:2px 22px}
+  .row{grid-template-columns:minmax(0,1fr); gap:12px; padding:24px 0}
   .layerlist div{grid-template-columns:minmax(0,1fr); gap:2px}
 }
 @media (max-width: 520px){
@@ -360,7 +373,7 @@ footer img{height:36px; width:auto}
           <span><i class="sw" style="background:var(--teal-500)"></i>positive point</span>
           <span><i class="sw" style="background:var(--coral-500)"></i>negative point</span>
           <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current mask</span>
-          <span><i class="sw" style="background:var(--purple-700)"></i>committed object</span>
+          <span><i class="sw3"><i style="background:#3F3378"></i><i style="background:#237A62"></i><i style="background:#F2A285"></i></i>committed objects, one colour each</span>
         </div>
       </div>
       <div class="lab-side">
@@ -369,7 +382,7 @@ footer img{height:36px; width:auto}
         <ol class="flow">
           <li><b>1. Prompt</b>Click a cell. The point tells the model which object you mean.</li>
           <li><b>2. Segment <kbd>S</kbd></b>The model predicts a mask for that object.</li>
-          <li><b>3. Commit <kbd>C</kbd></b>Accept the mask. The object is stored, pick the next cell.</li>
+          <li><b>3. Commit <kbd>C</kbd></b>Accept the mask. The object is stored in its own colour, then pick the next cell.</li>
         </ol>
         <p class="hint" aria-live="polite"></p>
         <div class="bar">
@@ -425,27 +438,33 @@ footer img{height:36px; width:auto}
           <div class="callout"><b>Use a GPU or a Mac with an M-series chip.</b> On a CPU-only laptop, interactive 2D segmentation and the classifiers work. 3D segmentation and automatic tracking are too slow to use.</div>
         </div>
       </div>
-      <div class="grid2 stretch">
-        <div class="panel">
-          <h3>What the commands do</h3>
-          <p>µSAM² is installed into its own environment, a separate folder of Python packages that cannot break other software on your computer. You activate the environment each time before you start <code>napari</code>, the image viewer that hosts the µSAM² tools.</p>
-          <div class="sep">
-            <h4 style="margin-bottom:10px">You are done when</h4>
-            <ul class="donelist">
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>What the commands do</h3></div>
+          <div class="body">
+<p>µSAM² is installed into its own environment, a separate folder of Python packages that cannot break other software on your computer. You activate the environment each time before you start <code>napari</code>, the image viewer that hosts the µSAM² tools.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Check that it worked</h3><p>Three quick tests</p></div>
+          <div class="body">
+<ul class="donelist">
               <li><span><code>micro_sam --version</code> shows a version that starts with 2.</span></li>
               <li><span><code>micro_sam info</code> reports your GPU, if you have one.</span></li>
               <li><span><code>napari</code> opens and its <span class="ui">Plugins</span> menu contains <span class="ui">Segment Anything for Microscopy</span>.</span></li>
             </ul>
           </div>
         </div>
-        <div class="panel">
-          <h3>If the installation fails</h3>
-          <dl class="fields">
+        <div class="row">
+          <div class="row-h"><h3>If the installation fails</h3><p>The four usual causes</p></div>
+          <div class="body">
+<dl class="fields">
             <div><dt>It hangs at "Solving environment"</dt><dd>Use mamba from Miniforge instead of conda. mamba needs about 1 GB of RAM for this step, conda about 5 GB.</dd></div>
             <div><dt>The GPU is not found</dt><dd>Create the environment again with the command for your GPU. With pip on Windows, install PyTorch first.</dd></div>
             <div><dt>napari crashes at start on Linux</dt><dd>Rebuild the font cache: <code>rm -rf ~/.cache/fontconfig &amp;&amp; fc-cache -f</code></dd></div>
             <div><dt>The computer runs out of memory</dt><dd>More than 8 GB of RAM are recommended.</dd></div>
           </dl>
+          </div>
         </div>
       </div>
     </div>
@@ -506,21 +525,25 @@ footer img{height:36px; width:auto}
         <li><h3>Image layer to the bottom</h3><p>In the layer list on the left, drag the image layer below all other layers. Otherwise it covers your prompts and masks.</p></li>
         <li><h3>Compute Embeddings</h3><p>Choose image and model in the widget, then click <span class="ui">Compute Embeddings</span>. No tool works before this step is finished.</p></li>
       </ol>
-      <div class="grid57 stretch">
-        <div class="panel">
-          <h3>What are embeddings?</h3>
-          <p>Before µSAM² can answer a prompt, its image encoder has to read the whole image once. The result is called the embeddings.</p>
-          <p>This is the slow part. Afterwards every tool reuses them, so you compute them once per image and model.</p>
-          <div class="sep"><h4 style="margin-bottom:8px">When to compute again</h4><p>After you load a different image or choose a different model. To avoid waiting twice for the same image, save the embeddings to a file.</p></div>
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>What are embeddings?</h3></div>
+          <div class="body">
+<p>Before µSAM² can answer a prompt, its image encoder has to read the whole image once. The result is called the embeddings.</p>
+<p>This is the slow part. Afterwards every tool reuses them, so you compute them once per image and model.</p>
+<p>Compute them again after you load a different image or choose a different model. To avoid waiting twice for the same image, save the embeddings to a file.</p>
+          </div>
         </div>
-        <div class="panel">
-          <h3>Embedding Settings</h3>
-          <dl class="fields">
+        <div class="row">
+          <div class="row-h"><h3>Embedding Settings</h3><p>Optional, opens inside every widget</p></div>
+          <div class="body">
+<dl class="fields">
             <div><dt>Tiling</dt><dd>The most important setting. Large images are processed in tiles. From 768 pixels on, tiling is on by default with 512 x 512 tiles and 128 pixels overlap.</dd></div>
             <div><dt>Save and load</dt><dd>Store the embeddings in a file and load them next time instead of computing them again.</dd></div>
             <div><dt>Custom weights</dt><dd>The path to your own finetuned model.</dd></div>
             <div><dt>Device</dt><dd>Whether the GPU or the CPU does the work.</dd></div>
           </dl>
+          </div>
         </div>
       </div>
     </div>
@@ -550,8 +573,8 @@ footer img{height:36px; width:auto}
             <span><i class="sw" style="background:var(--teal-500)"></i>point_prompts</span>
             <span><i class="sw" style="border:2px dashed var(--ink)"></i>prompts</span>
             <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
-            <span><i class="sw" style="background:var(--purple-300); border:2px dashed var(--purple-700)"></i>auto_segmentation</span>
-            <span><i class="sw" style="background:var(--purple-700)"></i>committed_objects</span>
+            <span><i class="sw" style="background:var(--n100); border:2px dashed var(--ink)"></i>auto_segmentation</span>
+            <span><i class="sw3"><i style="background:#3F3378"></i><i style="background:#237A62"></i><i style="background:#F2A285"></i></i>committed_objects, one colour per object</span>
           </div>
         </div>
         <div class="lab-side">
@@ -583,10 +606,11 @@ footer img{height:36px; width:auto}
         </div>
       </div>
 
-      <div class="grid2 stretch">
-        <div class="panel">
-          <h3>Interactive segmentation in napari</h3>
-          <p style="margin-bottom:16px">First complete the <a href="#start">four first steps</a> with the Segmentation Annotator. Then, for each object:</p>
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>Interactive segmentation</h3><p>One object at a time, with prompts</p></div>
+          <div class="body">
+<p style="margin-bottom:16px">First complete the <a href="#start">four first steps</a> with the Segmentation Annotator. Then, for each object:</p>
           <ol class="num">
             <li><span><b>Choose a prompt type</b> and mark the object:
               <span style="display:block; margin-top:12px">
@@ -599,21 +623,24 @@ footer img{height:36px; width:auto}
             <li><span><b>Commit.</b> Press <kbd>C</kbd> or click <span class="ui">Commit</span> when the mask is good. Not happy with this round? <kbd>Shift</kbd> <kbd>C</kbd> or <span class="ui">Clear Annotations</span> removes it.</span></li>
             <li><span><b>Repeat</b> for the next object. To do several at once, tick <span class="ui">Batched</span>: you get one object per box or positive point. Batched does not work with tiling or scribbles.</span></li>
           </ol>
+          </div>
         </div>
-        <div class="panel">
-          <h3>Automatic segmentation</h3>
-          <p>Click <span class="ui">Automatic Segmentation</span> to segment all objects at once. The <code>mode</code> setting decides how:</p>
-          <dl class="modes" style="margin-top:16px">
+        <div class="row">
+          <div class="row-h"><h3>Automatic segmentation</h3><p>All objects at once</p></div>
+          <div class="body">
+<p>Click <span class="ui">Automatic Segmentation</span> to segment all objects at once. The <code>mode</code> setting decides how:</p>
+<dl class="modes">
             <div><dt><code>apg</code></dt><dd>Automatic prompt generation, for cells in light microscopy and neurons in EM. Best results in the authors' experiments. Needs a GPU for volumes and time series.</dd></div>
             <div><dt><code>sparse</code></dt><dd>For cells and nuclei in light microscopy. The fastest option.</dd></div>
             <div><dt><code>dense</code></dt><dd>For densely packed structures such as neurites in electron microscopy.</dd></div>
           </dl>
-          <div class="sep">
-            <p>Tune the result under <span class="ui">Advanced Settings</span>. These are post-processing parameters, so changes apply quickly without running the model again.</p>
+<p>Tune the result under <span class="ui">Advanced Settings</span>. These are post-processing parameters, so changes apply quickly without running the model again.</p>
           </div>
-          <div class="sep">
-            <h4 style="margin-bottom:10px">Best of both: a complete session</h4>
-            <ol class="num">
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>A complete session</h3><p>Automatic first, then correct by hand</p></div>
+          <div class="body">
+<ol class="num">
               <li><span><b>Run</b> <span class="ui">Automatic Segmentation</span>.</span></li>
               <li><span><b>Commit</b> with <kbd>C</kbd>. The result moves from <code>auto_segmentation</code> to <code>committed_objects</code>.</span></li>
               <li><span><b>Add what is missing</b> with prompts and commit each object.</span></li>
@@ -621,27 +648,30 @@ footer img{height:36px; width:auto}
             </ol>
           </div>
         </div>
-      </div>
-
-      <div class="grid75 stretch">
-        <div class="panel">
-          <h3>What the layers mean</h3>
-          <dl class="layerlist">
+        <div class="row">
+          <div class="row-h"><h3>What the layers mean</h3><p>The layer list on the left of napari</p></div>
+          <div class="body">
+<dl class="layerlist">
             <div><dt>prompts</dt><dd>Your boxes and scribbles.</dd></div>
             <div><dt>point_prompts</dt><dd>Your points. In napari, green is positive (on the object) and red is negative (outside).</dd></div>
             <div><dt>current_object</dt><dd>The mask of the object you are working on.</dd></div>
             <div><dt>auto_segmentation</dt><dd>The result of Automatic Segmentation.</dd></div>
             <div><dt>committed_objects</dt><dd>Everything you have accepted. This is your result.</dd></div>
           </dl>
+          </div>
         </div>
-        <div class="panel">
-          <h3>Working in 3D</h3>
-          <p>Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented.</p>
-          <p>For a whole object, place prompts in several slices first. Then tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
-          <p>The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
-          <div class="sep">
-            <h4 style="margin-bottom:8px">Video tutorials</h4>
-            <p><a href="https://www.youtube.com/watch?v=9xjJBg_Bfuc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=2">2D annotation</a> and <a href="https://www.youtube.com/watch?v=nqpyNQSyu74&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=3">3D annotation</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
+        <div class="row">
+          <div class="row-h"><h3>Working in 3D</h3><p>Volumes instead of single images</p></div>
+          <div class="body">
+<p>Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented.</p>
+<p>For a whole object, place prompts in several slices first. Then tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
+<p>The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Video tutorials</h3></div>
+          <div class="body">
+<p><a href="https://www.youtube.com/watch?v=9xjJBg_Bfuc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=2">2D annotation</a> and <a href="https://www.youtube.com/watch?v=nqpyNQSyu74&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=3">3D annotation</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
           </div>
         </div>
       </div>
@@ -690,22 +720,31 @@ footer img{height:36px; width:auto}
           </ol>
         </div>
       </div>
-      <div class="grid2 stretch">
-        <div class="panel">
-          <h3>Start and automatic tracking</h3>
-          <p>Open <span class="ui">Tracking Annotator</span> and load a time series, for example <span class="ui">File &gt; Open Sample &gt; Segment Anything for Microscopy &gt; Tracking sample data</span>. Keep the <code>timeseries</code> layer at the bottom and compute the embeddings.</p>
-          <p>Prompts and the keys <kbd>S</kbd>, <kbd>T</kbd>, <kbd>C</kbd> and <kbd>Shift</kbd> <kbd>C</kbd> work exactly as in the Segmentation Annotator.</p>
-          <div class="sep">
-            <p>To skip the manual work, click <span class="ui">Automatic Tracking</span>. It segments and tracks all cells. Keep the mode on <code>sparse</code>, since tracking is mostly a light microscopy task, and refine the segmentation under <span class="ui">Advanced Settings</span>.</p>
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>Before you start</h3></div>
+          <div class="body">
+<p>Open <span class="ui">Tracking Annotator</span> and load a time series, for example <span class="ui">File &gt; Open Sample &gt; Segment Anything for Microscopy &gt; Tracking sample data</span>. Keep the <code>timeseries</code> layer at the bottom and compute the embeddings.</p>
+<p>Prompts and the keys <kbd>S</kbd>, <kbd>T</kbd>, <kbd>C</kbd> and <kbd>Shift</kbd> <kbd>C</kbd> work exactly as in the Segmentation Annotator.</p>
           </div>
         </div>
-        <div class="panel">
-          <h3>Commit and export</h3>
-          <p><span class="ui">Commit</span> shows the finished tracks in the <code>tracks</code> layer. Click <span class="ui">Export</span> to write detections and tracklets in one of three formats:</p>
-          <div class="chips"><span class="chip">CTC</span><span class="chip">GEFF</span><span class="chip">TrackMate XML</span></div>
-          <div class="sep">
-            <h4 style="margin-bottom:8px">Video tutorial</h4>
-            <p><a href="https://www.youtube.com/watch?v=1gg8OPHqOyc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=4">Tracking with Segment Anything for Microscopy</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
+        <div class="row">
+          <div class="row-h"><h3>Automatic tracking</h3><p>All cells at once</p></div>
+          <div class="body">
+<p>To skip the manual work, click <span class="ui">Automatic Tracking</span>. It segments and tracks all cells. Keep the mode on <code>sparse</code>, since tracking is mostly a light microscopy task, and refine the segmentation under <span class="ui">Advanced Settings</span>.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Commit and export</h3></div>
+          <div class="body">
+<p><span class="ui">Commit</span> shows the finished tracks in the <code>tracks</code> layer. Click <span class="ui">Export</span> to write detections and tracklets in one of three formats:</p>
+<div class="chips"><span class="chip">CTC</span><span class="chip">GEFF</span><span class="chip">TrackMate XML</span></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Video tutorial</h3></div>
+          <div class="body">
+<p><a href="https://www.youtube.com/watch?v=1gg8OPHqOyc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=4">Tracking with Segment Anything for Microscopy</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
           </div>
         </div>
       </div>
@@ -743,16 +782,26 @@ footer img{height:36px; width:auto}
           </div>
         </figure>
       </div>
-      <div class="grid2 stretch">
-        <div class="panel">
-          <h3>Choosing a model</h3>
-          <p>The <span class="ui">Model</span> dropdown offers the SAM2 models <span class="ui">Natural Images</span> and <span class="ui">Microscopy</span>. Tick <span class="ui">Advanced Models</span> under <span class="ui">Embedding Settings</span> to use features from SAM, SAM3, DINOv2, DINOv3, µSAM, PathoSAM, MedicoSAM or UNIv2.</p>
-          <p>The Pixel Classifier can also use classical image features, and AnyUp for a finer result. AnyUp is installed separately: <code>pip install git+https://github.com/wimmerth/anyup</code></p>
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>Choosing a model</h3></div>
+          <div class="body">
+<p>The <span class="ui">Model</span> dropdown offers the SAM2 models <span class="ui">Natural Images</span> and <span class="ui">Microscopy</span>. Tick <span class="ui">Advanced Models</span> under <span class="ui">Embedding Settings</span> to use features from SAM, SAM3, DINOv2, DINOv3, µSAM, PathoSAM, MedicoSAM or UNIv2.</p>
+<p>The Pixel Classifier can also use classical image features, and AnyUp for a finer result. AnyUp is installed separately: <code>pip install git+https://github.com/wimmerth/anyup</code></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3>Improve and reuse</h3>
-          <p>A wrong prediction is not a problem: add strokes on the misclassified objects or regions and press <kbd>Shift</kbd> <kbd>T</kbd> again. <kbd>Shift</kbd> <kbd>C</kbd> clears your annotations.</p>
-          <p>The advanced options let you export a trained random forest and load it again. To classify many images, use the Batch Annotator with <span class="ui">Keep Classifier</span>, or run <code>micro_sam inference object-classification</code> or <code>micro_sam inference pixel-classification</code> in the terminal.</p>
+        <div class="row">
+          <div class="row-h"><h3>Improve the result</h3></div>
+          <div class="body">
+<p>A wrong prediction is not a problem: add strokes on the misclassified objects or regions and press <kbd>Shift</kbd> <kbd>T</kbd> again. <kbd>Shift</kbd> <kbd>C</kbd> clears your annotations.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Reuse a trained classifier</h3></div>
+          <div class="body">
+<p>The advanced options let you export a trained random forest and load it again.</p>
+<p>To classify many images, use the Batch Annotator with <span class="ui">Keep Classifier</span>, or run <code>micro_sam inference object-classification</code> or <code>micro_sam inference pixel-classification</code> in the terminal.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -792,11 +841,18 @@ footer img{height:36px; width:auto}
           </ol>
         </div>
       </div>
-      <div class="panel">
-        <h3>While you annotate</h3>
-        <div class="grid2" style="gap:32px">
-          <div><h4 style="margin-bottom:6px">In each file</h4><p>The file opens in the tool for your task. For segmentation and tracking you work interactively or automatically, as described above. For the classifiers you paint first, then train and predict.</p></div>
-          <div><h4 style="margin-bottom:6px">Moving through the folder</h4><p>Press <kbd>N</kbd> to save and open the next image. In the classifier tasks, <kbd>Shift</kbd> <kbd>N</kbd> goes back one image, and <span class="ui">Keep Classifier</span> trains on all images you have annotated so far.</p></div>
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>In each file</h3></div>
+          <div class="body">
+<p>The file opens in the tool for your task. For segmentation and tracking you work interactively or automatically, as described above. For the classifiers you paint first, then train and predict.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Moving through the folder</h3></div>
+          <div class="body">
+<p>Press <kbd>N</kbd> to save and open the next image. In the classifier tasks, <kbd>Shift</kbd> <kbd>N</kbd> goes back one image, and <span class="ui">Keep Classifier</span> trains on all images you have annotated so far.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -838,10 +894,11 @@ footer img{height:36px; width:auto}
           </ul>
         </div>
       </div>
-      <div class="grid2 stretch">
-        <div class="panel">
-          <h3>Models</h3>
-          <div class="tablewrap">
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>Models</h3><p>What the Model dropdown offers</p></div>
+          <div class="body">
+<div class="tablewrap">
             <table>
               <thead><tr><th>In the widget</th><th>Names</th><th>Use it for</th></tr></thead>
               <tbody>
@@ -851,11 +908,14 @@ footer img{height:36px; width:auto}
                 <tr><td><b>Nuclei (EM)</b></td><td><code>hvit_s_em_nuclei</code></td><td>Nuclei in electron microscopy.</td></tr>
               </tbody>
             </table>
+</div>
+<p>Models download automatically the first time you use them.</p>
           </div>
-          <p style="margin-top:14px">Models download automatically the first time you use them.</p>
         </div>
-        <div class="stack">
-          <div class="term">
+        <div class="row">
+          <div class="row-h"><h3>Command line</h3><p>The same tools without the GUI</p></div>
+          <div class="body">
+<div class="term">
             <div class="term-top"><span>Without the GUI</span><button type="button" id="copy2">Copy commands</button></div>
 <pre id="cmd2" tabindex="0"><span class="c"># open a tool directly on a file</span>
 micro_sam annotator segmentation -i image.tif
@@ -873,8 +933,9 @@ micro_sam precompute-embeddings -i image.tif -e embeddings.zarr -m hvit_t_cells
 
 <span class="c"># finetune on your own images and labels</span>
 micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --mode joint</pre>
+</div>
+<p>Every command lists its options with <code>--help</code>. Training inside napari was removed in version 2, use <code>micro_sam train</code> instead.</p>
           </div>
-          <div class="callout">Every command lists its options with <code>--help</code>. Training inside napari was removed in version 2, use <code>micro_sam train</code> instead.</div>
         </div>
       </div>
     </div>
@@ -888,10 +949,11 @@ micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --
       <h2>Found a bug?</h2>
       <p class="lede">µSAM² changes quickly. Go through the list before you report. It saves everyone a round of questions.</p>
     </div>
-    <div class="grid75 stretch">
-      <div class="panel">
-        <h3>Before you report</h3>
-        <ul class="check" id="check">
+      <div class="sheet">
+        <div class="row">
+          <div class="row-h"><h3>Before you report</h3><p>Six checks</p></div>
+          <div class="body">
+<ul class="check" id="check">
           <li><label for="c1"><input type="checkbox" id="c1"><span>I use a fresh environment with the recommended version.</span></label></li>
           <li><label for="c2"><input type="checkbox" id="c2"><span>I updated to the latest version and the problem is still there.</span></label></li>
           <li><label for="c3"><input type="checkbox" id="c3"><span>I can reproduce it several times, with the same images and the same combination of modes.</span></label></li>
@@ -899,9 +961,13 @@ micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --
           <li><label for="c5"><input type="checkbox" id="c5"><span>I copied the full error trace from the terminal and from napari.</span></label></li>
           <li><label for="c6"><input type="checkbox" id="c6"><span>I checked that no existing issue describes the same problem.</span></label></li>
         </ul>
-        <p class="meter" id="meter" aria-live="polite">0 of 6 checked</p>
-        <div class="sep">
-          <div class="term">
+<p class="meter" id="meter" aria-live="polite">0 of 6 checked</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Report template</h3><p>Copy it and fill it in</p></div>
+          <div class="body">
+<div class="term">
             <div class="term-top"><span>Report template</span><button type="button" id="copy3">Copy template</button></div>
 <pre id="tpl" tabindex="0">What happened:
 
@@ -915,20 +981,29 @@ Hardware, operating system, RAM:
 
 Full error trace from the terminal and napari:
 </pre>
+</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Where to report</h3></div>
+          <div class="body">
+<ul class="links">
+<li><a href="https://github.com/computational-cell-analytics/SAM2_Experiments">Open an issue in SAM2_Experiments</a><span>For members of the test group. Include everything from the list.</span></li>
+<li><a href="mailto:anwai.archit@uni-goettingen.de">Write to Anwai Archit</a><span>If you have no access to the repository: anwai.archit@uni-goettingen.de</span></li>
+<li><b>Something fundamentally unclear?</b><span>Ask Anwai or Constantin directly.</span></li>
+</ul>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Read more</h3></div>
+          <div class="body">
+<ul class="links">
+<li><a href="https://computational-cell-analytics.github.io/micro-sam/micro_sam.html">Full micro-sam documentation</a><span>Python library, finetuning, FAQ and all settings in detail.</span></li>
+<li><a href="https://github.com/computational-cell-analytics/micro-sam">Source code on GitHub</a><span>computational-cell-analytics/micro-sam</span></li>
+</ul>
           </div>
         </div>
       </div>
-      <div class="panel">
-        <h3>Where to report and read more</h3>
-        <ul class="links">
-          <li><a href="https://github.com/computational-cell-analytics/SAM2_Experiments">Open an issue in SAM2_Experiments</a><span>For members of the test group. Include everything from the list.</span></li>
-          <li><a href="mailto:anwai.archit@uni-goettingen.de">Write to Anwai Archit</a><span>If you have no access to the repository: anwai.archit@uni-goettingen.de</span></li>
-          <li><b>Something fundamentally unclear?</b><span>Ask Anwai or Constantin directly.</span></li>
-          <li><a href="https://computational-cell-analytics.github.io/micro-sam/micro_sam.html">Full micro-sam documentation</a><span>Python library, finetuning, FAQ and all settings in detail.</span></li>
-          <li><a href="https://github.com/computational-cell-analytics/micro-sam">Source code on GitHub</a><span>computational-cell-analytics/micro-sam</span></li>
-        </ul>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -956,12 +1031,13 @@ Full error trace from the terminal and napari:
   /* ---------- segmentation demos (hero and playground share one engine) ---------- */
   var CELLS=[[95,90,.2,10],[250,70,.17,140],[420,95,.22,-30],[441,226,.16,80],[340,205,.24,200],[165,215,.21,-60],[70,318,.16,35],[250,322,.19,110],[500,332,.19,-15]];
   var PAIR={4:3,3:4}, MISSED=[1,6], demos=[], lastDemo=null;
+  var PAL=['#3F3378','#237A62','#F2A285','#9D92CC','#E2B54E','#B54A2E','#8FCCB4','#8A661A','#4A9E80'];
 
   function makeDemo(root){
     function q(s){return root.querySelector(s);}
     var svg=q('.stage'), gC=q('.g-cells'), gP=q('.g-prompts'), gV=q('.g-preview'), hintEl=q('.hint');
     var flow=q('.flow'), tasks=root.querySelectorAll('.tasks li'), batchedEl=q('.batched'), full=!!batchedEl;
-    var st={mode:'pos',tool:'point',prompts:[],cur:[],auto:[],done:{},leak:false,flags:{},autoUsed:false}, nodes=[], drag=null;
+    var st={mode:'pos',tool:'point',prompts:[],cur:[],auto:[],done:{},col:{},next:0,leak:false,flags:{},autoUsed:false}, nodes=[], drag=null;
     var api={root:root,visible:false};
 
     CELLS.forEach(function(c,i){
@@ -969,6 +1045,7 @@ Full error trace from the terminal and napari:
       u.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();lastDemo=api;addPoint(c[0],c[1],i);}});
       gC.appendChild(u);nodes.push(u);
     });
+    function colour(i){if(st.col[i]===undefined)st.col[i]=st.next++%PAL.length;return PAL[st.col[i]];}
     function pt(ev){var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
     function hint(h){hintEl.innerHTML=h;}
     function radius(i){return 205*CELLS[i][2];}
@@ -1047,22 +1124,22 @@ Full error trace from the terminal and napari:
       if(n===CELLS.length&&st.autoUsed)st.flags.auto=1;
       draw();
       if(n===CELLS.length){hint(full?'All cells are in <b>committed_objects</b>. In napari you would now save that layer.':'All nine cells are committed. That is the whole loop: prompt, segment, commit.');return;}
-      hint(n+(n===1?' object':' objects')+' committed. '+(st.autoUsed&&full?'Now add the missed cells with prompts.':'Click the next cell.'));
+      hint(n+(n===1?' object':' objects')+' committed. '+(n===1?'Every object gets its own colour, because each one is segmented independently. ':'')+(st.autoUsed&&full?'Now add the missed cells with prompts.':'Click the next cell.'));
     }
     function auto(){
       st.prompts=[];st.cur=[];st.leak=false;
       st.auto=CELLS.map(function(c,i){return i;}).filter(function(i){return !st.done[i]&&MISSED.indexOf(i)<0;});
       draw();
-      hint(st.auto.length?'Automatic Segmentation found '+st.auto.length+' cells and missed some. Press <b>C</b> to commit the result, then add the missed cells with prompts.':'Automatic Segmentation found nothing new. Add the remaining cells with prompts.');
+      hint(st.auto.length?'Automatic Segmentation found '+st.auto.length+' separate cells, one colour each, and missed some. Press <b>C</b> to commit the result, then add the missed cells with prompts.':'Automatic Segmentation found nothing new. Add the remaining cells with prompts.');
     }
-    function clearAll(all){st.prompts=[];st.cur=[];st.leak=false;if(all){st.done={};st.auto=[];st.flags={};st.autoUsed=false;}setMode('pos');draw();hint(start());}
+    function clearAll(all){st.prompts=[];st.cur=[];st.leak=false;if(all){st.done={};st.col={};st.next=0;st.auto=[];st.flags={};st.autoUsed=false;}setMode('pos');draw();hint(start());}
     function start(){return full?'Choose a prompt tool, then click, drag a box or scribble on a cell.':'Start here: click any cell to place a <b>positive point</b>.';}
     function setMode(m){st.mode=m;q('.mode-label').textContent='Prompt: '+(m==='pos'?'positive':'negative');}
     function toggle(){setMode(st.mode==='pos'?'neg':'pos');hint(st.mode==='pos'?'Next prompt is <b>positive</b>: mark the object.':'Next prompt is <b>negative</b>: mark what does not belong to the object.'+(st.tool==='box'?' Boxes are always positive, switch to Points or Scribble.':''));}
     function draw(){
       if(flow){var on=st.leak?0:st.cur.length?2:st.prompts.length?1:0;Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===on?'on':'';});}
       Array.prototype.forEach.call(tasks,function(li){li.className=st.flags[li.getAttribute('data-flag')]?'ok':'';});
-      nodes.forEach(function(n,i){n.setAttribute('class','cell'+(st.done[i]?' done':st.cur.indexOf(i)>=0?' current':st.auto.indexOf(i)>=0?' auto':''));});
+      nodes.forEach(function(n,i){var a=st.auto.indexOf(i)>=0,c=st.cur.indexOf(i)>=0;n.setAttribute('class','cell'+(st.done[i]?' done':c?' current':a?' auto':''));n.style.fill=st.done[i]||(a&&!c)?colour(i):'';});
       empty(gP);
       st.prompts.forEach(function(p){
         if(p.kind==='box'){var r=el('rect',boxAttr(p.x,p.y,p.x+p.w,p.y+p.h));r.setAttribute('pointer-events','none');gP.appendChild(r);}
