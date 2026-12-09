@@ -181,6 +181,24 @@ section{padding:84px 0}
 .tasks li.ok{color:var(--teal-900)}
 .tasks li.ok::before{background:var(--teal-500); border-color:var(--teal-500)}
 
+/* playground frame and switch: holo border in the brand hues */
+@property --holo{syntax:'<angle>'; inherits:false; initial-value:0deg}
+.holo{padding:5px; border-radius:19px; background:conic-gradient(from var(--holo),#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99); animation:holo 9s linear infinite}
+.pgbar.holo{padding:6px; border-radius:20px}
+@keyframes holo{to{--holo:360deg}}
+.holo > .lab{border:0}
+.holo-in{background:var(--lavender); border-radius:var(--r-card); padding:14px}
+.pgbar-in{display:flex; align-items:center; gap:20px; background:var(--card); border-radius:var(--r-card); padding:20px 24px}
+.pgbar label{cursor:pointer; display:grid; gap:2px}
+.pgbar label b{font-size:1.5rem; letter-spacing:-0.02em; line-height:1.15}
+.pgsub{font-size:.95rem; color:var(--text-2)}
+.pgswitch{flex:none; width:68px; height:38px; border-radius:19px; border:2px solid var(--ink); background:var(--n100); position:relative; cursor:pointer; padding:0; transition:background .2s}
+.pgswitch span{position:absolute; top:3px; left:3px; width:28px; height:28px; border-radius:50%; background:var(--ink); transition:transform .2s, background .2s}
+.pgswitch[aria-checked="true"]{background:var(--purple-700)}
+.pgswitch[aria-checked="true"] span{transform:translateX(30px); background:var(--ivory)}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion: reduce){ .holo{animation:none} }
+
 /* install */
 fieldset{border:0; padding:0; margin:0 0 20px}
 legend{font-weight:700; padding:0; margin-bottom:10px}
@@ -384,6 +402,7 @@ footer img{height:36px; width:auto}
       </div>
     </div>
 
+    <div class="holo">
     <div class="lab" id="demo-hero">
       <div class="lab-stage">
         <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Simplified microscope image with nine cells">
@@ -418,6 +437,7 @@ footer img{height:36px; width:auto}
         </div>
         <p class="lab-note">A simplified simulation with the real key bindings. In napari, µSAM² predicts the mask from your image.</p>
       </div>
+    </div>
     </div>
   </div>
 </section>
@@ -584,6 +604,14 @@ footer img{height:36px; width:auto}
     </dl>
     <div class="stack">
 
+      <div class="pgbar holo">
+        <div class="pgbar-in">
+          <button type="button" class="pgswitch" role="switch" aria-checked="false" id="pg-seg" data-off="Switch on to try all prompt types and a 3D volume yourself"><span></span></button>
+          <label for="pg-seg"><b>Playground</b><span class="pgsub">Switch on to try all prompt types and a 3D volume yourself</span></label>
+        </div>
+      </div>
+      <div class="stack" id="play-seg" hidden>
+      <div class="holo">
       <div class="lab" id="demo-lab">
         <div class="lab-stage">
           <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Playground with nine cells for point, box and scribble prompts">
@@ -625,7 +653,56 @@ footer img{height:36px; width:auto}
           </ul>
         </div>
       </div>
-
+      </div>
+      <div class="subhead" id="volume">
+        <h3>Working in 3D</h3>
+        <p>A volume is a stack of slices, and an object runs through several of them. You prompt a cell in one slice. With <span class="ui">Apply to Volume</span>, <kbd>S</kbd> segments exactly this cell in every slice it appears in. Without it, only the slice you are looking at is segmented.</p>
+      </div>
+      <div class="holo">
+      <div class="lab" id="demo-3d">
+        <div class="lab-stage">
+          <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Current slice of a simplified 3D volume with three cells">
+            <g class="g-cells"></g><g class="g-prompts"></g>
+            <text class="zlabel" x="16" y="30" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#221D33"></text>
+          </svg>
+          <div class="trk-ctl" style="margin:0">
+            <button class="kbtn" data-act="down" type="button">Slice down</button>
+            <input type="range" id="z-range" min="0" max="6" step="1" value="3" aria-label="Slice">
+            <button class="kbtn" data-act="up" type="button">Slice up</button>
+          </div>
+          <div class="volview">
+            <span class="ctl-label">The whole volume. Click a slice to jump there.</span>
+            <svg class="vol" viewBox="0 0 560 322" role="group" aria-label="All seven slices stacked"></svg>
+          </div>
+          <div class="layers" aria-label="What the colours mean">
+            <span><i class="sw" style="background:var(--n300)"></i>not segmented</span>
+            <span><i class="sw" style="background:var(--teal-500)"></i>point prompt</span>
+            <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
+            <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed_objects</span>
+          </div>
+        </div>
+        <div class="lab-side">
+          <h3>Playground: a 3D volume</h3>
+          <p>The image shows one slice. The slider moves through the volume, like the slider below the image in napari. Cells grow and shrink from slice to slice.</p>
+          <ol class="flow">
+            <li><b>1. Prompt</b>Click a cell in the current slice.</li>
+            <li><b>2. Segment the volume <kbd>S</kbd></b>With Apply to Volume, the cell is segmented in every slice it appears in.</li>
+            <li><b>3. Check, then commit <kbd>C</kbd></b>Move through the slices to look at the mask. Commit stores the cell in all its slices.</li>
+          </ol>
+          <label class="check1" for="vol-apply"><input type="checkbox" id="vol-apply" class="apply" checked> Apply to Volume</label>
+          <p class="hint" aria-live="polite"></p>
+          <div class="bar">
+            <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
+            <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
+            <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
+            <button class="linkbtn" data-act="reset" type="button">Reset</button>
+          </div>
+          <p class="lab-note">A simplified simulation. If the mask is off in some slice in napari, add a prompt in that slice and segment again. The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
+        </div>
+      </div>
+      </div>
+      </div>
+      <div id="guide-seg">
       <div class="sheet">
         <div class="row">
           <div class="row-h"><h3>Interactive segmentation</h3><p>One object at a time, with prompts</p></div>
@@ -681,57 +758,20 @@ footer img{height:36px; width:auto}
           </div>
         </div>
         <div class="row">
+          <div class="row-h"><h3>Working in 3D</h3><p>Volumes instead of single images</p></div>
+          <div class="body">
+<p>You prompt an object in one slice. With <span class="ui">Apply to Volume</span> ticked, <kbd>S</kbd> segments exactly this object in every slice it appears in. Without it, only the slice you are looking at is segmented.</p>
+<p>Move through the slices to check the mask. If it is off somewhere, add a prompt in that slice and segment again. <kbd>C</kbd> commits the object in all its slices.</p>
+<p>The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
+          </div>
+        </div>
+        <div class="row">
           <div class="row-h"><h3>Video tutorials</h3></div>
           <div class="body">
 <p><a href="https://www.youtube.com/watch?v=9xjJBg_Bfuc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=2">2D annotation</a> and <a href="https://www.youtube.com/watch?v=nqpyNQSyu74&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=3">3D annotation</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
           </div>
         </div>
       </div>
-
-      <div class="subhead" id="volume">
-        <h3>Working in 3D</h3>
-        <p>A volume is a stack of slices, and an object runs through several of them. You prompt a cell in one slice. With <span class="ui">Apply to Volume</span>, <kbd>S</kbd> segments exactly this cell in every slice it appears in. Without it, only the slice you are looking at is segmented.</p>
-      </div>
-      <div class="lab" id="demo-3d">
-        <div class="lab-stage">
-          <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Current slice of a simplified 3D volume with three cells">
-            <g class="g-cells"></g><g class="g-prompts"></g>
-            <text class="zlabel" x="16" y="30" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#221D33"></text>
-          </svg>
-          <div class="trk-ctl" style="margin:0">
-            <button class="kbtn" data-act="down" type="button">Slice down</button>
-            <input type="range" id="z-range" min="0" max="6" step="1" value="3" aria-label="Slice">
-            <button class="kbtn" data-act="up" type="button">Slice up</button>
-          </div>
-          <div class="volview">
-            <span class="ctl-label">The whole volume. Click a slice to jump there.</span>
-            <svg class="vol" viewBox="0 0 560 322" role="group" aria-label="All seven slices stacked"></svg>
-          </div>
-          <div class="layers" aria-label="What the colours mean">
-            <span><i class="sw" style="background:var(--n300)"></i>not segmented</span>
-            <span><i class="sw" style="background:var(--teal-500)"></i>point prompt</span>
-            <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
-            <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed_objects</span>
-          </div>
-        </div>
-        <div class="lab-side">
-          <h3>Playground: a 3D volume</h3>
-          <p>The image shows one slice. The slider moves through the volume, like the slider below the image in napari. Cells grow and shrink from slice to slice.</p>
-          <ol class="flow">
-            <li><b>1. Prompt</b>Click a cell in the current slice.</li>
-            <li><b>2. Segment the volume <kbd>S</kbd></b>With Apply to Volume, the cell is segmented in every slice it appears in.</li>
-            <li><b>3. Check, then commit <kbd>C</kbd></b>Move through the slices to look at the mask. Commit stores the cell in all its slices.</li>
-          </ol>
-          <label class="check1" for="vol-apply"><input type="checkbox" id="vol-apply" class="apply" checked> Apply to Volume</label>
-          <p class="hint" aria-live="polite"></p>
-          <div class="bar">
-            <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
-            <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
-            <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
-            <button class="linkbtn" data-act="reset" type="button">Reset</button>
-          </div>
-          <p class="lab-note">A simplified simulation. If the mask is off in some slice in napari, add a prompt in that slice and segment again. The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
-        </div>
       </div>
     </div>
   </div>
@@ -750,7 +790,14 @@ footer img{height:36px; width:auto}
       <div><dt>Without a GPU</dt><dd>Automatic tracking is very slow</dd></div>
     </dl>
     <div class="stack">
-      <div class="grid75 stretch">
+      <div class="pgbar holo">
+        <div class="pgbar-in">
+          <button type="button" class="pgswitch" role="switch" aria-checked="false" id="pg-trk" data-off="Switch on to step through a cell division frame by frame"><span></span></button>
+          <label for="pg-trk"><b>Playground</b><span class="pgsub">Switch on to step through a cell division frame by frame</span></label>
+        </div>
+      </div>
+      <div class="holo" id="play-trk" hidden>
+      <div class="grid75 stretch holo-in">
         <div class="panel track">
           <svg viewBox="0 0 560 330" role="img" aria-labelledby="trk-title">
             <title id="trk-title">A cell moving through eight frames and dividing into two daughter cells after frame 3</title>
@@ -778,12 +825,26 @@ footer img{height:36px; width:auto}
           </ol>
         </div>
       </div>
+      </div>
+      <div id="guide-trk">
       <div class="sheet">
         <div class="row">
           <div class="row-h"><h3>Before you start</h3></div>
           <div class="body">
 <p>Open <span class="ui">Tracking Annotator</span> and load a time series, for example <span class="ui">File &gt; Open Sample &gt; Segment Anything for Microscopy &gt; Tracking sample data</span>. Keep the <code>timeseries</code> layer at the bottom and compute the embeddings.</p>
 <p>Prompts and the keys <kbd>S</kbd>, <kbd>T</kbd>, <kbd>C</kbd> and <kbd>Shift</kbd> <kbd>C</kbd> work exactly as in the Segmentation Annotator.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-h"><h3>Tracking a dividing cell</h3><p>Three extra steps per division</p></div>
+          <div class="body">
+<ol class="num">
+  <li><span><b>Track the mother cell.</b> In the first frame, place a point on the cell (a box or scribble works too). Tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>. The cell is followed through the frames.</span></li>
+  <li><span><b>Mark the division.</b> Go to the last frame before the split. Place a point on the cell, set <code>track_state</code> to <code>division</code> and run <span class="ui">Segment Object</span> again.</span></li>
+  <li><span><b>Track the first daughter.</b> In the first frame after the split, place a point on one daughter. Set <code>track_state</code> back to <code>track</code> and change <code>track_id</code> from 1 to 2.</span></li>
+  <li><span><b>Track the second daughter.</b> Back in that frame, place a point on the other daughter and change <code>track_id</code> from 2 to 3.</span></li>
+  <li><span><b>Repeat and commit.</b> Follow each daughter until its next division and repeat. Commit when the lineage is complete.</span></li>
+</ol>
           </div>
         </div>
         <div class="row">
@@ -806,6 +867,7 @@ footer img{height:36px; width:auto}
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 </section>
@@ -815,7 +877,7 @@ footer img{height:36px; width:auto}
   <div class="wrap">
     <div class="head">
       <h2>Object and Pixel Classifier</h2>
-      <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one, try it in the demo, then follow the steps for napari.</p>
+      <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one and follow the steps, or switch on the Playground to try it yourself.</p>
       <div class="switch" role="group" aria-label="Choose classifier">
         <button type="button" id="sw-obj" aria-pressed="true">Object Classifier</button>
         <button type="button" id="sw-pix" aria-pressed="false">Pixel Classifier</button>
@@ -827,6 +889,14 @@ footer img{height:36px; width:auto}
       <div><dt>You get</dt><dd id="cf-get"></dd></div>
     </dl>
     <div class="stack">
+      <div class="pgbar holo">
+        <div class="pgbar-in">
+          <button type="button" class="pgswitch" role="switch" aria-checked="false" id="pg-cls" data-off="Switch on to paint examples and train a classifier yourself"><span></span></button>
+          <label for="pg-cls"><b>Playground</b><span class="pgsub">Switch on to paint examples and train a classifier yourself</span></label>
+        </div>
+      </div>
+      <div id="play-cls" hidden>
+      <div class="holo">
       <div class="lab" id="demo-cls">
         <div class="lab-stage">
           <canvas class="paint" width="1120" height="760" role="img" aria-label="Demo image to paint class examples on"></canvas>
@@ -854,6 +924,9 @@ footer img{height:36px; width:auto}
           <p class="lab-note">A simplified simulation with a schematic image. In napari you paint in the <code>annotations</code> layer and the result appears in the <code>prediction</code> layer.</p>
         </div>
       </div>
+      </div>
+      </div>
+      <div class="stack" id="guide-cls">
       <div class="grid57">
         <div class="panel">
           <ol class="cls-steps" id="cls-steps"></ol>
@@ -888,6 +961,7 @@ footer img{height:36px; width:auto}
 <p>To classify many images, use the Batch Annotator with <span class="ui">Keep Classifier</span>, or run <code>micro_sam inference object-classification</code> or <code>micro_sam inference pixel-classification</code> in the terminal.</p>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -1643,6 +1717,16 @@ Full error trace from the terminal and napari:
   var boxes=$('check').querySelectorAll('input');
   function meter(){var n=0;Array.prototype.forEach.call(boxes,function(b){if(b.checked)n++;});var m=$('meter');m.textContent=n===boxes.length?'All 6 checked. You are ready to report.':n+' of 6 checked';m.className='meter'+(n===boxes.length?' ready':'');}
   $('check').addEventListener('change',meter);meter();
+
+  /* ---------- playground switches ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.pgswitch'),function(sw){
+    var key=sw.id.slice(3), play=$('play-'+key), guide=$('guide-'+key), sub=sw.parentNode.querySelector('.pgsub');
+    sw.addEventListener('click',function(){
+      var on=sw.getAttribute('aria-checked')!=='true';
+      sw.setAttribute('aria-checked',on);play.hidden=!on;guide.hidden=on;
+      sub.textContent=on?'On. Switch off to see the steps in napari again.':sw.getAttribute('data-off');
+    });
+  });
 
   /* ---------- nav highlight ---------- */
   if('IntersectionObserver' in window){
