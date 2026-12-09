@@ -462,6 +462,38 @@ footer img{height:36px; width:auto}
   
   .modes div{grid-template-columns:minmax(0,1fr); gap:4px}
 }
+
+/* ===== slim sticky chapter bars; playground breaks out over the section list ===== */
+html{scroll-padding-top:128px}
+.head{position:sticky; top:66px; z-index:10; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 18px; padding:11px 0 12px; margin-bottom:30px}
+.head h2{font-size:1.5rem; line-height:1.2; letter-spacing:-0.015em}
+.kicker{margin:0; font-size:.8125rem; order:2}
+.chap-lede{font-size:1.25rem; line-height:1.45; color:var(--text-2); max-width:66ch; margin-bottom:34px}
+.chap-lede .ui{color:var(--ink)}
+.toc{top:136px; max-height:calc(100vh - 156px); transition:opacity .2s}
+.toc.off{opacity:0; visibility:hidden}
+[id^="play-"]{scroll-margin-top:8px}
+@media (min-width: 941px){
+  .chap-main [id^="play-"]{margin-left:-234px; position:relative; z-index:1}
+}
+@media (max-width: 940px){
+  html{scroll-padding-top:122px}
+  .head{padding:9px 0 10px; margin-bottom:22px}
+  .head h2{font-size:1.25rem}
+  .kicker{display:none}
+  .chap-lede{font-size:1.0625rem; margin-bottom:24px}
+}
+
+.headsw{margin-left:auto; order:3; display:inline-flex; padding:3px; gap:3px; border-radius:var(--r-ctl); background:rgba(255,255,255,.2)}
+.headsw button{font:700 .9375rem var(--font); min-height:36px; padding:4px 14px; border:0; border-radius:7px; background:transparent; color:#fff; cursor:pointer}
+.headsw button:hover{background:rgba(255,255,255,.18)}
+.headsw button[aria-pressed="true"]{background:#fff; color:var(--ink)}
+.head{align-items:center; padding:7px 0}
+@media (max-width: 940px){
+  .head{flex-wrap:nowrap; gap:10px; padding:6px 0}
+  .head h2{flex:1; min-width:0; font-size:1.0625rem}
+  .headsw button{min-height:40px; padding:4px 10px}
+}
 </style>
 </head>
 <body>
@@ -546,8 +578,8 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Setup</p>
       <h2>Installation</h2>
-      <p class="lede">Choose your machine and install method. The commands are listed in the order you run them.</p>
     </div>
+    <p class="chap-lede">Choose your machine and install method. The commands are listed in the order you run them.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -626,8 +658,8 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Basics</p>
       <h2>First steps in napari</h2>
-      <p class="lede">Four steps that are the same for every tool: open the tool, load an image, order the layers, compute the embeddings.</p>
     </div>
+    <p class="chap-lede">Four steps that are the same for every tool: open the tool, load an image, order the layers, compute the embeddings.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -676,8 +708,9 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Tool 1 of 5</p>
       <h2>Segmentation Annotator</h2>
-      <p class="lede">Outlines individual objects. This chapter covers interactive prompts, automatic segmentation, the layers and 3D volumes.</p>
+      <div class="headsw" data-view-for="seg" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
     </div>
+    <p class="chap-lede">Outlines individual objects. This chapter covers interactive prompts, automatic segmentation, the layers and 3D volumes.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -926,8 +959,9 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Tool 2 of 5</p>
       <h2>Tracking Annotator</h2>
-      <p class="lede">Follows cells through a 2D time series. This chapter covers interactive tracking with cell divisions, automatic tracking and the export.</p>
+      <div class="headsw" data-view-for="trk" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
     </div>
+    <p class="chap-lede">Follows cells through a 2D time series. This chapter covers interactive tracking with cell divisions, automatic tracking and the export.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -1063,8 +1097,9 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Tools 3 and 4 of 5</p>
       <h2>Object and Pixel Classifier</h2>
-      <p class="lede">Assign classes to segmented objects or to every pixel, learned from a few brush strokes. Choose a classifier. This chapter covers the workflow, the model choice and reusing a trained classifier.</p>
+      <div class="headsw" data-view-for="cls" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
     </div>
+    <p class="chap-lede">Assign classes to segmented objects or to every pixel, learned from a few brush strokes. Choose a classifier. This chapter covers the workflow, the model choice and reusing a trained classifier.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -1185,8 +1220,8 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Tool 5 of 5</p>
       <h2>Batch Annotator</h2>
-      <p class="lede">Runs one task on a whole folder of files, one file after the other. This chapter covers the widget fields and how to move through the files.</p>
     </div>
+    <p class="chap-lede">Runs one task on a whole folder of files, one file after the other. This chapter covers the widget fields and how to move through the files.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -1246,8 +1281,8 @@ footer img{height:36px; width:auto}
     <div class="head">
       <p class="kicker">Reference</p>
       <h2>Shortcuts, models, command line</h2>
-      <p class="lede">Key bindings per tool, the available models and the terminal commands.</p>
     </div>
+    <p class="chap-lede">Key bindings per tool, the available models and the terminal commands.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -1340,8 +1375,8 @@ micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --
     <div class="head">
       <p class="kicker">Support</p>
       <h2>Reporting a problem</h2>
-      <p class="lede">A checklist to go through first, a template for the report and where to send it.</p>
     </div>
+    <p class="chap-lede">A checklist to go through first, a template for the report and where to send it.</p>
     <div class="chap">
       <nav class="toc" aria-label="In this chapter"></nav>
       <div class="chap-main">
@@ -2019,13 +2054,13 @@ Full error trace from the terminal and napari:
   /* ---------- view switch per chapter (Guide / Playground), remembered ---------- */
   var views={}, reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   Array.prototype.forEach.call(document.querySelectorAll('.pgbar[id^="view-"]'),function(bar){
-    var key=bar.id.slice(5), play=$('play-'+key), guide=$('guide-'+key), sub=bar.querySelector('.pgsub'), btns=bar.querySelectorAll('[data-view]');
+    var key=bar.id.slice(5), play=$('play-'+key), guide=$('guide-'+key), sub=bar.querySelector('.pgsub'), btns=document.querySelectorAll('#view-'+key+' [data-view], [data-view-for="'+key+'"] [data-view]');
     function set(v,store){
       Array.prototype.forEach.call(btns,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});
       play.hidden=v!=='play';guide.hidden=v==='play';sub.textContent=sub.getAttribute('data-'+v);
       if(store){try{localStorage.setItem('musam-view-'+key,v);}catch(e){}}
     }
-    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){set(b.getAttribute('data-view'),true);});});
+    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-view');set(v,true);if(b.parentNode.hasAttribute('data-view-for'))(v==='play'?play:bar).scrollIntoView({behavior:'instant',block:'start'});});});
     var saved=null;try{saved=localStorage.getItem('musam-view-'+key);}catch(e){}
     set(saved==='play'?'play':'guide',false);views[key]={set:set,play:play,guide:guide};
   });
@@ -2048,6 +2083,23 @@ Full error trace from the terminal and napari:
     var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=tocLinks[e.target.id];if(!a)return;Array.prototype.forEach.call(a.parentNode.querySelectorAll('a'),function(x){x.removeAttribute('aria-current');});a.setAttribute('aria-current','true');});},{rootMargin:'-15% 0px -70% 0px'});
     for(var tid in tocLinks){var tr=$(tid);if(tr)tio.observe(tr);}
   }
+
+  /* ---------- the section list steps aside while a playground is on screen ---------- */
+  (function(){
+    if(!('IntersectionObserver' in window))return;
+    var obs=[];
+    function build(){
+      obs.forEach(function(o){o.disconnect();});obs=[];
+      for(var k in views){(function(v){
+        var toc=v.play.closest('.chap').querySelector('.toc');
+        if(window.innerWidth<941){toc.classList.remove('off');return;}
+        var bottom=Math.max(0,window.innerHeight-(136+toc.offsetHeight+24));
+        var o=new IntersectionObserver(function(es){toc.classList.toggle('off',es[es.length-1].isIntersecting);},{rootMargin:'-112px 0px -'+bottom+'px 0px'});
+        o.observe(v.play);obs.push(o);
+      })(views[k]);}
+    }
+    build();window.addEventListener('resize',build);
+  })();
 
   /* ---------- menu and in-page links ---------- */
   var navEl=document.querySelector('.nav'), mb=$('menubtn');
