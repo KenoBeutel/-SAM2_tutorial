@@ -164,9 +164,9 @@ section{padding:84px 0}
 .subhead p{font-size:1.05rem; color:var(--text-2); margin-top:10px; max-width:75ch}
 .vol{width:100%; display:block}
 .vol .pl{cursor:pointer}
-.vol .pl path{fill:#fff; fill-opacity:.5; stroke:var(--n300); stroke-width:1.2; transition:fill-opacity .15s}
+.vol .pl path{fill:#fff; fill-opacity:.38; stroke:var(--n300); stroke-width:1.2; transition:fill-opacity .15s}
 .vol .pl:hover path{stroke:var(--purple-500)}
-.vol .pl.on path{fill-opacity:1; stroke:var(--ink); stroke-width:2.4}
+.vol .pl.on path{fill-opacity:.62; stroke:var(--ink); stroke-width:2.4}
 .vol .pl:focus-visible{outline:none}
 .vol .pl:focus-visible path{stroke:var(--purple-500); stroke-width:3}
 .vol text{font-family:Arial, Helvetica, sans-serif; font-size:15px; fill:var(--text-2)}
@@ -701,7 +701,7 @@ footer img{height:36px; width:auto}
           </div>
           <div class="volview">
             <span class="ctl-label">The whole volume. Click a slice to jump there.</span>
-            <svg class="vol" viewBox="0 0 560 262" role="group" aria-label="All seven slices stacked"></svg>
+            <svg class="vol" viewBox="0 0 560 322" role="group" aria-label="All seven slices stacked"></svg>
           </div>
           <div class="layers" aria-label="What the colours mean">
             <span><i class="sw" style="background:var(--n300)"></i>not segmented</span>
@@ -1296,7 +1296,7 @@ Full error trace from the terminal and napari:
       });
       /* stacked view */
       empty(vol);
-      var X0=64,W=390,SK=84,D=58,GAP=30;
+      var X0=64,W=380,SK=96,D=88,GAP=34;
       for(var z=0;z<Z;z++){(function(z){
         var y=10+(Z-1-z)*GAP;
         var g=el('g',{'class':'pl'+(z===st.z?' on':''),tabindex:'0',role:'button','aria-label':'Go to slice '+n(z)});
@@ -1304,7 +1304,7 @@ Full error trace from the terminal and napari:
         OBJ.forEach(function(o,i){
           var s=o.p[z];if(!s)return;var c=pos(o,z),u=c[0]/560,v=c[1]/380;
           var isCur=st.cur&&st.cur.obj===i&&st.cur.zs.indexOf(z)>=0,isDone=st.done[i][z];
-          g.appendChild(el('ellipse',{cx:X0+SK*(1-v)+W*u,cy:y+D*v,rx:s*528*.5*W/560,ry:s*528*.5*D/380*1.15,fill:isDone?colour(i):isCur?'rgba(90,75,153,.55)':'#B9B4C2',stroke:isCur?'#3F3378':'none','stroke-width':1.5}));
+          g.appendChild(el('use',{href:'#blob',transform:'matrix('+(W/560)+' 0 '+(-SK/380)+' '+(D/380)+' '+(X0+SK)+' '+y+') translate('+c[0]+' '+c[1]+') rotate('+o.r+') scale('+s+')',fill:isDone?colour(i):isCur?'rgba(90,75,153,.55)':'#B9B4C2',stroke:isCur?'#3F3378':'none','stroke-width':(3/s).toFixed(1)}));
         });
         st.prompts.forEach(function(p){if(p.z===z)g.appendChild(el('circle',{cx:X0+SK*(1-p.y/380)+W*p.x/560,cy:y+D*p.y/380,r:6,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2}));});
         var tx=el('text',{x:X0-8,y:y+D-6,'text-anchor':'end'});tx.textContent=n(z);g.appendChild(tx);
