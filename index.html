@@ -159,6 +159,18 @@ section{padding:84px 0}
 .ctl-label{font-size:.85rem; font-weight:700; margin-bottom:6px; display:block}
 .check1{display:inline-flex; align-items:center; gap:8px; font-size:.95rem; cursor:pointer}
 .check1 input{width:18px; height:18px; accent-color:var(--purple-700)}
+.subhead{margin-top:28px}
+.subhead h3{font-size:1.6rem; letter-spacing:-0.02em}
+.subhead p{font-size:1.05rem; color:var(--text-2); margin-top:10px; max-width:75ch}
+.vol{width:100%; display:block}
+.vol .pl{cursor:pointer}
+.vol .pl path{fill:#fff; fill-opacity:.5; stroke:var(--n300); stroke-width:1.2; transition:fill-opacity .15s}
+.vol .pl:hover path{stroke:var(--purple-500)}
+.vol .pl.on path{fill-opacity:1; stroke:var(--ink); stroke-width:2.4}
+.vol .pl:focus-visible{outline:none}
+.vol .pl:focus-visible path{stroke:var(--purple-500); stroke-width:3}
+.vol text{font-family:Arial, Helvetica, sans-serif; font-size:15px; fill:var(--text-2)}
+.vol .pl.on text{font-weight:bold; fill:var(--ink)}
 .tasks{list-style:none; display:grid; gap:6px; font-size:.9rem; color:var(--text-2); padding-top:14px; border-top:1px solid var(--line)}
 .tasks li{display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px}
 .tasks li::before{content:""; width:16px; height:16px; margin-top:3px; border-radius:50%; border:2px solid var(--n300)}
@@ -303,6 +315,7 @@ footer img{height:36px; width:auto}
   .lab-side > h2,.lab-side > h3{order:1}
   .lab-side > p{order:2}
   .lab-side > .flow,.lab-side > .toolpick,.lab-side > .check1{order:3}
+
   .lab-stage{order:4; border-right:0; border-block:1px solid var(--line)}
   .lab-side > .hint{order:5; min-height:0}
   .lab-side > .bar{order:6}
@@ -664,18 +677,57 @@ footer img{height:36px; width:auto}
           </div>
         </div>
         <div class="row">
-          <div class="row-h"><h3>Working in 3D</h3><p>Volumes instead of single images</p></div>
-          <div class="body">
-<p>Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented.</p>
-<p>For a whole object, place prompts in several slices first. Then tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
-<p>The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
-          </div>
-        </div>
-        <div class="row">
           <div class="row-h"><h3>Video tutorials</h3></div>
           <div class="body">
 <p><a href="https://www.youtube.com/watch?v=9xjJBg_Bfuc&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=2">2D annotation</a> and <a href="https://www.youtube.com/watch?v=nqpyNQSyu74&amp;list=PLwYZXQJ3f36GQPpKCrSbHjGiH39X4XjSO&amp;index=3">3D annotation</a>. Recorded with µSAM 1: the workflow is the same, the interface has changed.</p>
           </div>
+        </div>
+      </div>
+
+      <div class="subhead" id="volume">
+        <h3>Working in 3D</h3>
+        <p>A volume is a stack of slices, and an object runs through several of them. Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented. For a whole object, place prompts in several slices, tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
+      </div>
+      <div class="lab" id="demo-3d">
+        <div class="lab-stage">
+          <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Current slice of a simplified 3D volume with three cells">
+            <g class="g-cells"></g><g class="g-prompts"></g>
+            <text class="zlabel" x="16" y="30" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#221D33"></text>
+          </svg>
+          <div class="trk-ctl" style="margin:0">
+            <button class="kbtn" data-act="down" type="button">Slice down</button>
+            <input type="range" id="z-range" min="0" max="6" step="1" value="3" aria-label="Slice">
+            <button class="kbtn" data-act="up" type="button">Slice up</button>
+          </div>
+          <div class="volview">
+            <span class="ctl-label">The whole volume. Click a slice to jump there.</span>
+            <svg class="vol" viewBox="0 0 560 262" role="group" aria-label="All seven slices stacked"></svg>
+          </div>
+          <div class="layers" aria-label="What the colours mean">
+            <span><i class="sw" style="background:var(--n300)"></i>not segmented</span>
+            <span><i class="sw" style="background:var(--teal-500)"></i>point prompt</span>
+            <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current_object</span>
+            <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed_objects</span>
+          </div>
+        </div>
+        <div class="lab-side">
+          <h3>Playground: a 3D volume</h3>
+          <p>The image shows one slice. The slider moves through the volume, like the slider below the image in napari. Cells grow and shrink from slice to slice.</p>
+          <ol class="flow">
+            <li><b>1. Prompt</b>Click a cell in the current slice.</li>
+            <li><b>2. Segment the volume <kbd>S</kbd></b>Tick Apply to Volume first.</li>
+            <li><b>3. Check and extend</b>Move through the slices. Where the mask stops, add a point and press S again.</li>
+            <li><b>4. Commit <kbd>C</kbd></b>Store the object in all its slices.</li>
+          </ol>
+          <label class="check1" for="vol-apply"><input type="checkbox" id="vol-apply" class="apply"> Apply to Volume</label>
+          <p class="hint" aria-live="polite"></p>
+          <div class="bar">
+            <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
+            <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
+            <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
+            <button class="linkbtn" data-act="reset" type="button">Reset</button>
+          </div>
+          <p class="lab-note">A simplified simulation: here a prompt carries the mask two slices up and down. In napari, how far it carries depends on your data. The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
         </div>
       </div>
     </div>
@@ -1167,9 +1219,120 @@ Full error trace from the terminal and napari:
     hint(start());draw();demos.push(api);
   }
   makeDemo($('demo-hero'));makeDemo($('demo-lab'));
+
+  /* ---------- 3D volume demo ---------- */
+  (function(){
+    var root=$('demo-3d'); function q(s){return root.querySelector(s);}
+    var svg=q('.stage'), gC=q('.g-cells'), gP=q('.g-prompts'), vol=q('.vol'), hintEl=q('.hint'), flow=q('.flow'), range=$('z-range'), applyEl=q('.apply');
+    var Z=7, REACH=2;
+    var OBJ=[
+      {x:185,y:205,r:20,dx:7,dy:-3,p:[.10,.16,.21,.24,.21,.16,.10]},
+      {x:405,y:140,r:-40,dx:-4,dy:5,p:[0,0,.12,.18,.20,.13,0]},
+      {x:420,y:305,r:110,dx:3,dy:0,p:[0,.11,.15,.11,0,0,0]}
+    ];
+    var st={z:3,prompts:[],cur:null,done:[{},{},{}],col:{},next:0};
+    var api={root:root,visible:false};
+    function pos(o,z){return [o.x+(z-3)*o.dx,o.y+(z-3)*o.dy];}
+    function extent(o){var a=[];o.p.forEach(function(s,z){if(s>0)a.push(z);});return a;}
+    function colour(i){if(st.col[i]===undefined)st.col[i]=st.next++;return PAL[st.col[i]%PAL.length];}
+    function hint(t){hintEl.innerHTML=t;}
+    function n(z){return z+1;}
+    function span(a){if(a.length===1)return 'slice '+n(a[0]);if(a[a.length-1]-a[0]===a.length-1)return 'slices '+n(a[0])+' to '+n(a[a.length-1]);return 'slices '+a.slice(0,-1).map(n).join(', ')+' and '+n(a[a.length-1]);}
+    function pt(ev){var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+    function missing(i){var zs=st.cur&&st.cur.obj===i?st.cur.zs:[];return extent(OBJ[i]).filter(function(z){return zs.indexOf(z)<0&&!st.done[i][z];});}
+
+    function addPoint(x,y,i){
+      lastDemo=api;
+      if(i>=0&&st.done[i][st.z]){hint('This cell is already committed in this slice.');return;}
+      st.prompts.push({z:st.z,x:x,y:y,obj:i});draw();
+      hint(i<0?'This point is not on a cell. Clear with <b>Shift + C</b> and click on a cell.':'Point placed in slice '+n(st.z)+'. '+(applyEl.checked?'Press <b>S</b> to segment through the volume.':'Tick <b>Apply to Volume</b>, then press <b>S</b>.'));
+    }
+    function segment(){
+      var on=st.prompts.filter(function(p){return p.obj>=0;});
+      if(!on.length){hint('Place a prompt first: click a cell in the current slice.');return;}
+      var t=on[0].obj, o=OBJ[t], ps=on.filter(function(p){return p.obj===t;}).map(function(p){return p.z;});
+      var note=on.some(function(p){return p.obj!==t;})?'One object at a time: only the first cell was segmented. ':'';
+      var zs;
+      if(!applyEl.checked){
+        if(ps.indexOf(st.z)<0){hint('Without <b>Apply to Volume</b>, only the current slice is segmented, and slice '+n(st.z)+' has no prompt. Tick the checkbox or go to a slice with a prompt.');return;}
+        zs=[st.z];
+      }else{
+        zs=extent(o).filter(function(z){return !st.done[t][z]&&ps.some(function(p){return Math.abs(p-z)<=REACH;});});
+      }
+      st.cur={obj:t,zs:zs};draw();
+      var miss=missing(t);
+      if(!applyEl.checked){hint(note+'Only slice '+n(st.z)+' is segmented. Move the slider: the other slices are still grey. Tick <b>Apply to Volume</b> and press <b>S</b> again.');return;}
+      if(miss.length){hint(note+'The mask covers '+span(zs)+', but the cell continues in '+span(miss)+'. Go there, add a point and press <b>S</b> again.');return;}
+      hint(note+'The mask covers the whole cell, '+span(extent(o))+'. Move through the slices to check, then press <b>C</b>.');
+    }
+    function commit(){
+      if(!st.cur||!st.cur.zs.length){hint('Nothing to commit yet. Press <b>S</b> to segment first.');return;}
+      var t=st.cur.obj;st.cur.zs.forEach(function(z){st.done[t][z]=1;});colour(t);st.cur=null;st.prompts=[];
+      var miss=missing(t), full=OBJ.filter(function(o,i){return !missing(i).length;}).length;draw();
+      if(miss.length){hint('Committed, but the cell is still missing in '+span(miss)+'. Add a point there, segment and commit again.');return;}
+      hint(full===OBJ.length?'All three cells are committed through the whole volume. In napari you would now save <b>committed_objects</b>.':'Committed in every slice of the cell. '+full+' of 3 cells done, pick the next one.');
+    }
+    function clearAll(all){st.prompts=[];st.cur=null;if(all){st.done=[{},{},{}];st.col={};st.next=0;setZ(3);}draw();hint(start());}
+    function start(){return 'Start here: click the large cell on the left.';}
+    function setZ(z){st.z=Math.max(0,Math.min(Z-1,z));range.value=st.z;draw();}
+
+    function draw(){
+      var step=!st.prompts.length&&!st.cur?0:!st.cur?1:missing(st.cur.obj).length?2:3;
+      Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===step?'on':'';});
+      empty(gC);empty(gP);
+      q('.zlabel').textContent='Slice '+n(st.z)+' of '+Z;
+      OBJ.forEach(function(o,i){
+        var s=o.p[st.z];if(!s)return;var c=pos(o,st.z);
+        var isCur=st.cur&&st.cur.obj===i&&st.cur.zs.indexOf(st.z)>=0, isDone=st.done[i][st.z];
+        var u=el('use',{href:'#blob',transform:'translate('+c[0]+' '+c[1]+') rotate('+o.r+') scale('+s+')','class':'cell'+(isDone?' done':isCur?' current':''),'data-i':i,tabindex:'0',role:'button','aria-label':'Cell '+(i+1)+' in slice '+n(st.z)});
+        if(isDone)u.style.fill=colour(i);
+        u.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();addPoint(c[0],c[1],i);}});
+        gC.appendChild(u);
+      });
+      st.prompts.forEach(function(p){
+        if(p.z!==st.z)return;
+        var g=el('g',{transform:'translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')','pointer-events':'none'});
+        g.appendChild(el('circle',{r:11,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2.5}));
+        g.appendChild(el('path',{d:'M-5 0H5M0-5V5',stroke:'#FBF2E9','stroke-width':3,'stroke-linecap':'round'}));
+        gP.appendChild(g);
+      });
+      /* stacked view */
+      empty(vol);
+      var X0=64,W=390,SK=84,D=58,GAP=30;
+      for(var z=0;z<Z;z++){(function(z){
+        var y=10+(Z-1-z)*GAP;
+        var g=el('g',{'class':'pl'+(z===st.z?' on':''),tabindex:'0',role:'button','aria-label':'Go to slice '+n(z)});
+        g.appendChild(el('path',{d:'M'+(X0+SK)+' '+y+'H'+(X0+SK+W)+'L'+(X0+W)+' '+(y+D)+'H'+X0+'Z'}));
+        OBJ.forEach(function(o,i){
+          var s=o.p[z];if(!s)return;var c=pos(o,z),u=c[0]/560,v=c[1]/380;
+          var isCur=st.cur&&st.cur.obj===i&&st.cur.zs.indexOf(z)>=0,isDone=st.done[i][z];
+          g.appendChild(el('ellipse',{cx:X0+SK*(1-v)+W*u,cy:y+D*v,rx:s*528*.5*W/560,ry:s*528*.5*D/380*1.15,fill:isDone?colour(i):isCur?'rgba(90,75,153,.55)':'#B9B4C2',stroke:isCur?'#3F3378':'none','stroke-width':1.5}));
+        });
+        st.prompts.forEach(function(p){if(p.z===z)g.appendChild(el('circle',{cx:X0+SK*(1-p.y/380)+W*p.x/560,cy:y+D*p.y/380,r:6,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2}));});
+        var tx=el('text',{x:X0-8,y:y+D-6,'text-anchor':'end'});tx.textContent=n(z);g.appendChild(tx);
+        g.addEventListener('click',function(){lastDemo=api;setZ(z);});
+        g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setZ(z);}});
+        vol.appendChild(g);
+      })(z);}
+      var cap=el('text',{x:X0-8,y:10+(Z-1)*GAP+D+14,'text-anchor':'end'});cap.textContent='slice';vol.appendChild(cap);
+    }
+    svg.addEventListener('pointerup',function(ev){
+      if(ev.button)return;var p=pt(ev),ci=ev.target.getAttribute&&ev.target.getAttribute('data-i');
+      if(document.activeElement&&document.activeElement.blur&&svg.contains(document.activeElement))document.activeElement.blur();
+      addPoint(p.x,p.y,ci===null||ci===undefined?-1:+ci);
+    });
+    range.addEventListener('input',function(){lastDemo=api;setZ(+range.value);});
+    applyEl.addEventListener('change',function(){lastDemo=api;hint(applyEl.checked?'Apply to Volume is on: <b>S</b> now carries the mask through the slices.':'Apply to Volume is off: <b>S</b> segments only the current slice.');});
+    var acts={seg:segment,commit:commit,clear:function(){clearAll(false);},reset:function(){clearAll(true);},up:function(){setZ(st.z+1);},down:function(){setZ(st.z-1);}};
+    Array.prototype.forEach.call(root.querySelectorAll('[data-act]'),function(b){b.addEventListener('click',function(){lastDemo=api;acts[b.getAttribute('data-act')]();});});
+    api.key=function(ev){var k=ev.key.toLowerCase();if(k==='s')segment();else if(k==='c'){ev.shiftKey?clearAll(false):commit();}};
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){api.visible=e[0].isIntersecting;},{threshold:.25}).observe(root);}else api.visible=true;
+    hint(start());draw();demos.push(api);
+  })();
+
   document.addEventListener('keydown',function(ev){
     if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
-    var t=ev.target.tagName, ty=ev.target.type;if(t==='TEXTAREA'||t==='SELECT'||(t==='INPUT'&&ty!=='radio'&&ty!=='checkbox'))return;
+    var t=ev.target.tagName, ty=ev.target.type;if(t==='TEXTAREA'||t==='SELECT'||(t==='INPUT'&&ty!=='radio'&&ty!=='checkbox'&&ty!=='range'))return;
     var d=lastDemo&&lastDemo.visible?lastDemo:demos.filter(function(x){return x.visible;})[0];
     if(d)d.key(ev);
   });
