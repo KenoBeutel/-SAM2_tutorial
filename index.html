@@ -686,7 +686,7 @@ footer img{height:36px; width:auto}
 
       <div class="subhead" id="volume">
         <h3>Working in 3D</h3>
-        <p>A volume is a stack of slices, and an object runs through several of them. Without <span class="ui">Apply to Volume</span>, only the slice you are looking at is segmented. For a whole object, place prompts in several slices, tick <span class="ui">Apply to Volume</span> and press <kbd>S</kbd>.</p>
+        <p>A volume is a stack of slices, and an object runs through several of them. You prompt a cell in one slice. With <span class="ui">Apply to Volume</span>, <kbd>S</kbd> segments exactly this cell in every slice it appears in. Without it, only the slice you are looking at is segmented.</p>
       </div>
       <div class="lab" id="demo-3d">
         <div class="lab-stage">
@@ -715,11 +715,10 @@ footer img{height:36px; width:auto}
           <p>The image shows one slice. The slider moves through the volume, like the slider below the image in napari. Cells grow and shrink from slice to slice.</p>
           <ol class="flow">
             <li><b>1. Prompt</b>Click a cell in the current slice.</li>
-            <li><b>2. Segment the volume <kbd>S</kbd></b>Tick Apply to Volume first.</li>
-            <li><b>3. Check and extend</b>Move through the slices. Where the mask stops, add a point and press S again.</li>
-            <li><b>4. Commit <kbd>C</kbd></b>Store the object in all its slices.</li>
+            <li><b>2. Segment the volume <kbd>S</kbd></b>With Apply to Volume, the cell is segmented in every slice it appears in.</li>
+            <li><b>3. Check, then commit <kbd>C</kbd></b>Move through the slices to look at the mask. Commit stores the cell in all its slices.</li>
           </ol>
-          <label class="check1" for="vol-apply"><input type="checkbox" id="vol-apply" class="apply"> Apply to Volume</label>
+          <label class="check1" for="vol-apply"><input type="checkbox" id="vol-apply" class="apply" checked> Apply to Volume</label>
           <p class="hint" aria-live="polite"></p>
           <div class="bar">
             <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
@@ -727,7 +726,7 @@ footer img{height:36px; width:auto}
             <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
             <button class="linkbtn" data-act="reset" type="button">Reset</button>
           </div>
-          <p class="lab-note">A simplified simulation: here a prompt carries the mask two slices up and down. In napari, how far it carries depends on your data. The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
+          <p class="lab-note">A simplified simulation. If the mask is off in some slice in napari, add a prompt in that slice and segment again. The same checkbox makes Automatic Segmentation and Clear Annotations act on the whole volume.</p>
         </div>
       </div>
     </div>
@@ -1224,7 +1223,7 @@ Full error trace from the terminal and napari:
   (function(){
     var root=$('demo-3d'); function q(s){return root.querySelector(s);}
     var svg=q('.stage'), gC=q('.g-cells'), gP=q('.g-prompts'), vol=q('.vol'), hintEl=q('.hint'), flow=q('.flow'), range=$('z-range'), applyEl=q('.apply');
-    var Z=7, REACH=2;
+    var Z=7;
     var OBJ=[
       {x:185,y:205,r:20,dx:7,dy:-3,p:[.10,.16,.21,.24,.21,.16,.10]},
       {x:405,y:140,r:-40,dx:-4,dy:5,p:[0,0,.12,.18,.20,.13,0]},
@@ -1245,7 +1244,7 @@ Full error trace from the terminal and napari:
       lastDemo=api;
       if(i>=0&&st.done[i][st.z]){hint('This cell is already committed in this slice.');return;}
       st.prompts.push({z:st.z,x:x,y:y,obj:i});draw();
-      hint(i<0?'This point is not on a cell. Clear with <b>Shift + C</b> and click on a cell.':'Point placed in slice '+n(st.z)+'. '+(applyEl.checked?'Press <b>S</b> to segment through the volume.':'Tick <b>Apply to Volume</b>, then press <b>S</b>.'));
+      hint(i<0?'This point is not on a cell. Clear with <b>Shift + C</b> and click on a cell.':'Point placed in slice '+n(st.z)+'. '+(applyEl.checked?'Press <b>S</b> to segment this cell in all slices.':'Tick <b>Apply to Volume</b>, then press <b>S</b>.'));
     }
     function segment(){
       var on=st.prompts.filter(function(p){return p.obj>=0;});
@@ -1257,13 +1256,12 @@ Full error trace from the terminal and napari:
         if(ps.indexOf(st.z)<0){hint('Without <b>Apply to Volume</b>, only the current slice is segmented, and slice '+n(st.z)+' has no prompt. Tick the checkbox or go to a slice with a prompt.');return;}
         zs=[st.z];
       }else{
-        zs=extent(o).filter(function(z){return !st.done[t][z]&&ps.some(function(p){return Math.abs(p-z)<=REACH;});});
+        zs=extent(o).filter(function(z){return !st.done[t][z];});
       }
       st.cur={obj:t,zs:zs};draw();
       var miss=missing(t);
-      if(!applyEl.checked){hint(note+'Only slice '+n(st.z)+' is segmented. Move the slider: the other slices are still grey. Tick <b>Apply to Volume</b> and press <b>S</b> again.');return;}
-      if(miss.length){hint(note+'The mask covers '+span(zs)+', but the cell continues in '+span(miss)+'. Go there, add a point and press <b>S</b> again.');return;}
-      hint(note+'The mask covers the whole cell, '+span(extent(o))+'. Move through the slices to check, then press <b>C</b>.');
+      if(!applyEl.checked){hint(note+'Only slice '+n(st.z)+' is segmented, because Apply to Volume is off. The other slices are still grey. Tick <b>Apply to Volume</b> and press <b>S</b> again.');return;}
+      hint(note+'One prompt was enough: the cell is segmented in every slice it appears in, '+span(extent(o))+'. Move through the slices to check, then press <b>C</b>.');
     }
     function commit(){
       if(!st.cur||!st.cur.zs.length){hint('Nothing to commit yet. Press <b>S</b> to segment first.');return;}
@@ -1273,11 +1271,11 @@ Full error trace from the terminal and napari:
       hint(full===OBJ.length?'All three cells are committed through the whole volume. In napari you would now save <b>committed_objects</b>.':'Committed in every slice of the cell. '+full+' of 3 cells done, pick the next one.');
     }
     function clearAll(all){st.prompts=[];st.cur=null;if(all){st.done=[{},{},{}];st.col={};st.next=0;setZ(3);}draw();hint(start());}
-    function start(){return 'Start here: click the large cell on the left.';}
+    function start(){return 'Start here: click any cell, then press <b>S</b>.';}
     function setZ(z){st.z=Math.max(0,Math.min(Z-1,z));range.value=st.z;draw();}
 
     function draw(){
-      var step=!st.prompts.length&&!st.cur?0:!st.cur?1:missing(st.cur.obj).length?2:3;
+      var step=!st.prompts.length&&!st.cur?0:!st.cur||missing(st.cur.obj).length?1:2;
       Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===step?'on':'';});
       empty(gC);empty(gP);
       q('.zlabel').textContent='Slice '+n(st.z)+' of '+Z;
