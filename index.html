@@ -494,6 +494,19 @@ html{scroll-padding-top:128px}
   .head h2{flex:1; min-width:0; font-size:1.0625rem}
   .headsw button{min-height:40px; padding:4px 10px}
 }
+
+/* chapter bar a little taller */
+html{scroll-padding-top:146px}
+.head{padding:14px 0}
+.head h2{font-size:1.75rem}
+.toc{top:156px; max-height:calc(100vh - 176px)}
+.trybox{margin-top:4px}
+.trybox .tasks{border-top:0; padding-top:0}
+@media (max-width: 940px){
+  html{scroll-padding-top:132px}
+  .head{padding:10px 0}
+  .head h2{font-size:1.0625rem}
+}
 </style>
 </head>
 <body>
@@ -735,43 +748,6 @@ html{scroll-padding-top:128px}
       </div>
       <div class="stack" id="play-seg" hidden>
       <div class="holo">
-    <div class="lab" id="demo-hero">
-      <div class="lab-stage">
-        <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Simplified microscope image with nine cells">
-          <g class="g-cells"></g><g class="g-prompts"></g><g class="g-preview"></g>
-        </svg>
-        <div class="layers" aria-label="What the colours mean">
-          <span><i class="sw" style="background:var(--teal-500)"></i>positive point</span>
-          <span><i class="sw" style="background:var(--coral-500)"></i>negative point</span>
-          <span><i class="sw" style="background:rgba(90,75,153,.5); border:2px solid var(--purple-700)"></i>current mask</span>
-          <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed objects, one colour each</span>
-        </div>
-      </div>
-      <div class="lab-side">
-        <h3>Playground: the basic loop</h3>
-        <p>The grey shapes stand for cells in a microscope image. You point at a cell, the model draws its outline, you keep the result. Use the mouse and the keys shown, or the buttons.</p>
-        <ol class="flow">
-          <li><b>1. Prompt</b>Click a cell. The point tells the model which object you mean.</li>
-          <li><b>2. Segment <kbd>S</kbd></b>The model predicts a mask for that object.</li>
-          <li><b>3. Commit <kbd>C</kbd></b>Accept the mask. The object is stored in its own colour, then pick the next cell.</li>
-        </ol>
-        <p class="hint" aria-live="polite"></p>
-        <div class="bar">
-          <button class="kbtn main" data-act="seg" type="button">Segment Object <kbd>S</kbd></button>
-          <button class="kbtn main" data-act="commit" type="button">Commit <kbd>C</kbd></button>
-          <button class="kbtn" data-act="toggle" type="button"><span class="mode-label">Prompt: positive</span> <kbd>T</kbd></button>
-          <button class="kbtn" data-act="clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
-          <button class="linkbtn" data-act="reset" type="button">Reset demo</button>
-        </div>
-        <div class="fix">
-          <div><span><kbd>T</kbd></span><span><b>Mask too large?</b> <kbd>T</kbd> switches to negative points. A negative point says: this does not belong to the object. Try it on the two touching cells in the middle.</span></div>
-          <div><span><kbd>Shift</kbd> <kbd>C</kbd></span><span><b>Start the object over.</b> Removes your prompts and the current mask. Committed objects stay.</span></div>
-        </div>
-        <p class="lab-note">A simplified simulation with the real key bindings. In napari, µSAM² predicts the mask from your image.</p>
-      </div>
-    </div>
-      </div>
-      <div class="holo">
       <div class="lab" id="demo-lab">
         <div class="lab-stage">
           <svg class="stage" viewBox="0 0 560 380" role="group" aria-label="Playground with nine cells for point, box and scribble prompts">
@@ -784,9 +760,26 @@ html{scroll-padding-top:128px}
             <span><i class="sw" style="background:var(--n100); border:2px dashed var(--ink)"></i>auto_segmentation</span>
             <span><i class="sw3"><i style="background:#5A4B99"></i><i style="background:#4A9E80"></i><i style="background:#E97A59"></i></i>committed_objects, one colour per object</span>
           </div>
+          <div class="trybox">
+            <span class="ctl-label">Things to try, in this order</span>
+            <ul class="tasks" aria-label="Things to try">
+              <li data-flag="basic"><span>Click a cell, press S, then C.</span></li>
+              <li data-flag="neg"><span>Click one of the two touching cells in the middle and fix the mask with a negative point.</span></li>
+              <li data-flag="box"><span>Draw a box around a cell and segment it.</span></li>
+              <li data-flag="scribble"><span>Scribble across a cell and segment it.</span></li>
+              <li data-flag="batched"><span>Tick Batched, click three cells, then segment all at once.</span></li>
+              <li data-flag="auto"><span>Run Automatic Segmentation, commit, then add the cells it missed.</span></li>
+            </ul>
+          </div>
         </div>
         <div class="lab-side">
-          <h3>Playground: all prompt types</h3>
+          <h3>Playground: prompt, segment, commit</h3>
+          <p>The grey shapes stand for cells in a microscope image. You mark a cell, the model draws its outline, you keep the result. Use the mouse and the keys shown, or the buttons.</p>
+          <ol class="flow">
+            <li><b>1. Prompt</b>Click a cell. With the other tools, drag a box around it or scribble across it.</li>
+            <li><b>2. Segment <kbd>S</kbd></b>The model predicts a mask for that object.</li>
+            <li><b>3. Commit <kbd>C</kbd></b>Accept the mask. The object is stored in its own colour.</li>
+          </ol>
           <div class="toolpick">
             <span class="ctl-label" id="tool-lbl">Prompt tool</span>
             <div class="seg" role="radiogroup" aria-labelledby="tool-lbl">
@@ -805,12 +798,11 @@ html{scroll-padding-top:128px}
             <button class="kbtn" data-act="auto" type="button">Automatic Segmentation</button>
             <button class="linkbtn" data-act="reset" type="button">Reset</button>
           </div>
-          <ul class="tasks" aria-label="Things to try">
-            <li data-flag="box"><span>Draw a box around a cell and segment it.</span></li>
-            <li data-flag="scribble"><span>Scribble across a cell and segment it.</span></li>
-            <li data-flag="batched"><span>Tick Batched, click three cells, then segment all at once.</span></li>
-            <li data-flag="auto"><span>Run Automatic Segmentation, commit, then add the cells it missed.</span></li>
-          </ul>
+          <div class="fix">
+            <div><span><kbd>T</kbd></span><span><b>Mask too large?</b> <kbd>T</kbd> switches to negative prompts. A negative prompt says: this does not belong to the object.</span></div>
+            <div><span><kbd>Shift</kbd> <kbd>C</kbd></span><span><b>Start the object over.</b> Removes your prompts and the current mask. Committed objects stay.</span></div>
+          </div>
+          <p class="lab-note">A simplified simulation with the real key bindings. In napari, µSAM² predicts the mask from your image.</p>
         </div>
       </div>
       </div>
@@ -1543,14 +1535,14 @@ Full error trace from the terminal and napari:
       if(!batched&&tg.length>1){note=note||(full?'Without <b>Batched</b>, all prompts describe one object, so only the first cell was segmented. ':'One object at a time: only the first cell was segmented. ');tg=[tg[0]];}
       st.cur=tg.map(function(t){return t.c;});st.leak=false;
       tg.forEach(function(t){var pr=PAIR[t.c];if(t.k==='point'&&pr!==undefined&&st.cur.indexOf(pr)<0&&!st.done[pr]&&!neg[pr]){st.cur.push(pr);st.leak=true;}});
-      if(st.cur.length&&!st.leak){if(hasBox)st.flags.box=1;if(hasScr)st.flags.scribble=1;if(batched&&st.cur.length>=3)st.flags.batched=1;}
+      if(st.cur.length&&!st.leak){if(Object.keys(neg).length&&st.cur.some(function(c){return PAIR[c]!==undefined;}))st.flags.neg=1;if(hasBox)st.flags.box=1;if(hasScr)st.flags.scribble=1;if(batched&&st.cur.length>=3)st.flags.batched=1;}
       draw();
       if(st.leak){hint('The two cells touch, so the mask spilled onto the neighbour. Press <b>T</b>, click the neighbour to add a negative point, then press <b>S</b> again.'+(full?' A box around one cell avoids this.':''));return;}
       hint(st.cur.length?note+'Mask predicted. Press <b>C</b> to commit it.':'No object found. Positive prompts belong on the cell, negative prompts next to it.');
     }
     function commit(){
       var n;
-      if(st.cur.length){st.cur.forEach(function(i){st.done[i]=1;});st.auto=st.auto.filter(function(i){return !st.done[i];});}
+      if(st.cur.length){st.flags.basic=1;st.cur.forEach(function(i){st.done[i]=1;});st.auto=st.auto.filter(function(i){return !st.done[i];});}
       else if(st.auto.length){st.auto.forEach(function(i){st.done[i]=1;});st.auto=[];st.autoUsed=true;}
       else{hint('Nothing to commit yet. Press <b>S</b> to segment first.');return;}
       st.cur=[];st.prompts=[];st.leak=false;setMode('pos');
@@ -1567,7 +1559,7 @@ Full error trace from the terminal and napari:
       hint(st.auto.length?'Automatic Segmentation found '+st.auto.length+' separate cells, one colour each, and missed some. Press <b>C</b> to commit the result, then add the missed cells with prompts.':'Automatic Segmentation found nothing new. Add the remaining cells with prompts.');
     }
     function clearAll(all){st.prompts=[];st.cur=[];st.leak=false;if(all){st.done={};st.col={};st.next=0;st.auto=[];st.flags={};st.autoUsed=false;}setMode('pos');draw();hint(start());}
-    function start(){return full?'Choose a prompt tool, then click, drag a box or scribble on a cell.':'Start here: click any cell to place a <b>positive point</b>.';}
+    function start(){return full?'Start here: click any cell to place a <b>positive point</b>, then press <b>S</b>.':'Start here: click any cell to place a <b>positive point</b>.';}
     function setMode(m){st.mode=m;q('.mode-label').textContent='Prompt: '+(m==='pos'?'positive':'negative');}
     function toggle(){setMode(st.mode==='pos'?'neg':'pos');hint(st.mode==='pos'?'Next prompt is <b>positive</b>: mark the object.':'Next prompt is <b>negative</b>: mark what does not belong to the object.'+(st.tool==='box'?' Boxes are always positive, switch to Points or Scribble.':''));}
     function draw(){
@@ -1596,7 +1588,7 @@ Full error trace from the terminal and napari:
     if('IntersectionObserver' in window){new IntersectionObserver(function(e){api.visible=e[0].isIntersecting;},{threshold:.25}).observe(root);}else api.visible=true;
     hint(start());draw();demos.push(api);
   }
-  makeDemo($('demo-hero'));makeDemo($('demo-lab'));
+  makeDemo($('demo-lab'));
 
   /* ---------- 3D volume demo ---------- */
   (function(){
@@ -2093,8 +2085,8 @@ Full error trace from the terminal and napari:
       for(var k in views){(function(v){
         var toc=v.play.closest('.chap').querySelector('.toc');
         if(window.innerWidth<941){toc.classList.remove('off');return;}
-        var bottom=Math.max(0,window.innerHeight-(136+toc.offsetHeight+24));
-        var o=new IntersectionObserver(function(es){toc.classList.toggle('off',es[es.length-1].isIntersecting);},{rootMargin:'-112px 0px -'+bottom+'px 0px'});
+        var bottom=Math.max(0,window.innerHeight-(156+toc.offsetHeight+24));
+        var o=new IntersectionObserver(function(es){toc.classList.toggle('off',es[es.length-1].isIntersecting);},{rootMargin:'-132px 0px -'+bottom+'px 0px'});
         o.observe(v.play);obs.push(o);
       })(views[k]);}
     }
