@@ -507,6 +507,17 @@ html{scroll-padding-top:146px}
   .head{padding:10px 0}
   .head h2{font-size:1.0625rem}
 }
+
+/* the Playground button in the chapter bar carries the holo sheen */
+.clsrow{display:flex; align-items:center; gap:14px; margin-bottom:22px}
+.clsrow .ctl-label{margin:0}
+.clsrow .switch{margin-top:0}
+.headsw button[data-view="play"]{color:var(--ink); background:linear-gradient(110deg,#9D92CC,#8FCCB4,#E2B54E,#F2A285,#9D92CC,#8FCCB4,#E2B54E); background-size:300% 100%; animation:sheen 7s linear infinite; opacity:.86}
+.headsw button[data-view="play"]:hover{opacity:1; background:linear-gradient(110deg,#9D92CC,#8FCCB4,#E2B54E,#F2A285,#9D92CC,#8FCCB4,#E2B54E); background-size:300% 100%}
+.headsw button[data-view="play"][aria-pressed="true"]{opacity:1; color:var(--ink); background:linear-gradient(110deg,#9D92CC,#8FCCB4,#E2B54E,#F2A285,#9D92CC,#8FCCB4,#E2B54E); background-size:300% 100%; box-shadow:0 0 0 2px #fff}
+@keyframes sheen{to{background-position:-200% 0}}
+[id^="guide-"]{scroll-margin-top:0}
+@media (prefers-reduced-motion: reduce){ .headsw button[data-view="play"]{animation:none} }
 </style>
 </head>
 <body>
@@ -734,18 +745,6 @@ html{scroll-padding-top:146px}
     </dl>
     <div class="stack">
 
-      <div class="pgbar holo" id="view-seg">
-        <div class="pgbar-in">
-          <div class="pg-group">
-            <span class="ctl-label">View</span>
-            <div class="viewsw" role="group" aria-label="View">
-              <button type="button" data-view="guide" aria-pressed="true">Guide</button>
-              <button type="button" data-view="play" aria-pressed="false">Playground</button>
-            </div>
-          </div>
-          <p class="pgsub" data-guide="Guide: the steps in napari. The Playground lets you try them in a simulation." data-play="Playground: a simulation in the browser. The Guide lists the steps in napari.">Guide: the steps in napari. The Playground lets you try them in a simulation.</p>
-        </div>
-      </div>
       <div class="stack" id="play-seg" hidden>
       <div class="holo">
       <div class="lab" id="demo-lab">
@@ -963,18 +962,6 @@ html{scroll-padding-top:146px}
       <div><dt>Without a GPU</dt><dd>Automatic tracking is very slow</dd></div>
     </dl>
     <div class="stack">
-      <div class="pgbar holo" id="view-trk">
-        <div class="pgbar-in">
-          <div class="pg-group">
-            <span class="ctl-label">View</span>
-            <div class="viewsw" role="group" aria-label="View">
-              <button type="button" data-view="guide" aria-pressed="true">Guide</button>
-              <button type="button" data-view="play" aria-pressed="false">Playground</button>
-            </div>
-          </div>
-          <p class="pgsub" data-guide="Guide: the steps in napari. The Playground lets you try them in a simulation." data-play="Playground: a simulation in the browser. The Guide lists the steps in napari.">Guide: the steps in napari. The Playground lets you try them in a simulation.</p>
-        </div>
-      </div>
       <div class="holo" id="play-trk" hidden>
       <div class="grid75 stretch holo-in">
         <div class="panel track">
@@ -1101,24 +1088,12 @@ html{scroll-padding-top:146px}
       <div><dt>You get</dt><dd id="cf-get"></dd></div>
     </dl>
     <div class="stack">
-      <div class="pgbar holo" id="view-cls">
-        <div class="pgbar-in">
-          <div class="pg-group">
-            <span class="ctl-label">Classifier</span>
-            <div class="switch" role="group" aria-label="Choose classifier">
+      <div class="clsrow">
+        <span class="ctl-label" id="clssw-lbl">Classifier</span>
+        <div class="switch" role="group" aria-label="Choose classifier">
         <button type="button" id="sw-obj" aria-pressed="true">Object Classifier</button>
         <button type="button" id="sw-pix" aria-pressed="false">Pixel Classifier</button>
             </div>
-          </div>
-          <div class="pg-group">
-            <span class="ctl-label">View</span>
-            <div class="viewsw" role="group" aria-label="View">
-              <button type="button" data-view="guide" aria-pressed="true">Guide</button>
-              <button type="button" data-view="play" aria-pressed="false">Playground</button>
-            </div>
-          </div>
-          <p class="pgsub" data-guide="Guide: the steps in napari. The Playground lets you try them in a simulation." data-play="Playground: a simulation in the browser. The Guide lists the steps in napari.">Guide: the steps in napari. The Playground lets you try them in a simulation.</p>
-        </div>
       </div>
       <div id="play-cls" hidden>
       <div class="holo">
@@ -2045,14 +2020,14 @@ Full error trace from the terminal and napari:
 
   /* ---------- view switch per chapter (Guide / Playground), remembered ---------- */
   var views={}, reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  Array.prototype.forEach.call(document.querySelectorAll('.pgbar[id^="view-"]'),function(bar){
-    var key=bar.id.slice(5), play=$('play-'+key), guide=$('guide-'+key), sub=bar.querySelector('.pgsub'), btns=document.querySelectorAll('#view-'+key+' [data-view], [data-view-for="'+key+'"] [data-view]');
+  ['seg','trk','cls'].forEach(function(key){
+    var play=$('play-'+key), guide=$('guide-'+key), btns=document.querySelectorAll('[data-view-for="'+key+'"] [data-view]');
     function set(v,store){
       Array.prototype.forEach.call(btns,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});
-      play.hidden=v!=='play';guide.hidden=v==='play';sub.textContent=sub.getAttribute('data-'+v);
+      play.hidden=v!=='play';guide.hidden=v==='play';
       if(store){try{localStorage.setItem('musam-view-'+key,v);}catch(e){}}
     }
-    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-view');set(v,true);if(b.parentNode.hasAttribute('data-view-for'))(v==='play'?play:bar).scrollIntoView({behavior:'instant',block:'start'});});});
+    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-view');set(v,true);(v==='play'?play:guide).scrollIntoView({behavior:'instant',block:'start'});});});
     var saved=null;try{saved=localStorage.getItem('musam-view-'+key);}catch(e){}
     set(saved==='play'?'play':'guide',false);views[key]={set:set,play:play,guide:guide};
   });
