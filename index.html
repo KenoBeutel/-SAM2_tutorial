@@ -551,6 +551,59 @@ html{scroll-padding-top:146px}
 .hs-label{color:rgba(255,255,255,.82); font-size:1.0625rem}
 .hs-label[aria-pressed="true"]{color:#fff; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px}
 @media (max-width: 940px){ .hs-switch{width:70px; height:40px} .hs-knob{width:26px; height:26px} .hs-switch[aria-checked="true"] .hs-knob{transform:translateX(30px)} .hs-label{font-size:.9375rem} }
+
+/* ===== entry navigation: three groups, one entry per chapter, section links beside it ===== */
+.over.index{display:block}
+.ix-group{display:grid; grid-template-columns:200px minmax(0,1fr); gap:0 32px; border-top:2px solid var(--ink); padding:0}
+.ix-label{padding:18px 0}
+.ix-label h2{font-size:1.25rem; letter-spacing:-0.01em}
+.ix-label p{font-size:.9375rem; color:var(--text-2); margin-top:4px}
+.ix-group ul{list-style:none}
+.ix-entry{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:8px 28px; align-items:center; padding:6px 0}
+.ix-entry + .ix-entry{border-top:1px solid var(--line)}
+.ix-main{display:grid; grid-template-columns:1fr; gap:14px; align-items:center; padding:12px 10px 12px 0; color:var(--ink); text-decoration:none; border-radius:var(--r-ctl)}
+.ix-tool .ix-main{grid-template-columns:38px minmax(0,1fr)}
+.ix-main:hover b{text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-color:var(--ch)}
+.ix-text{display:grid; gap:2px}
+.ix-text b{font-size:1.0625rem; line-height:1.3}
+.ix-tools .ix-text b{font-size:1.25rem; letter-spacing:-0.01em}
+.ix-text b small{font-size:.8125rem; font-weight:700; color:var(--ch); margin-left:8px; letter-spacing:0}
+.ix-text > span{font-size:.9375rem; color:var(--text-2); line-height:1.4}
+.ix-main .ti-no{width:38px; height:38px}
+.ix-sub{display:flex; flex-wrap:wrap; gap:0 4px}
+.ix-sub a{display:inline-flex; align-items:center; min-height:44px; padding:0 9px; font-size:.9375rem; color:var(--text-2); text-decoration:underline; text-decoration-color:var(--n300); text-underline-offset:4px; border-radius:var(--r-key)}
+.ix-sub a:hover{color:var(--ink); text-decoration-color:var(--ink); background:var(--card)}
+@media (max-width: 940px){
+  .ix-group{grid-template-columns:minmax(0,1fr)}
+  .ix-label{padding:16px 0 4px}
+  .ix-label p{display:none}
+  .ix-entry{grid-template-columns:minmax(0,1fr); gap:0; padding:8px 0 6px}
+  .ix-main{padding:8px 0}
+  .ix-sub{margin-left:-9px}
+  .ix-tool .ix-sub{margin-left:43px}
+}
+
+/* entry navigation, second pass: titles share one left edge, tool numbers hang in the gutter */
+.ix-group{grid-template-columns:190px minmax(0,1fr); gap:0 76px}
+.ix-tool .ix-main{grid-template-columns:1fr; position:relative}
+.ix-tool .ix-main .ti-no{position:absolute; left:-56px; top:50%; margin-top:-19px}
+.ix-sub a.pg{color:var(--ink); font-weight:700}
+.ix-sub a.pg::before{content:""; width:12px; height:12px; border-radius:4px; margin-right:7px; background:linear-gradient(120deg,#E2B54E,#E97A59,#5A4B99,#4A9E80)}
+@media (max-width: 940px){
+  .ix-group{grid-template-columns:minmax(0,1fr)}
+  .ix-sub{display:none}
+  .ix-tool .ix-main{grid-template-columns:38px minmax(0,1fr)}
+  .ix-tool .ix-main .ti-no{position:static; margin:0}
+  .ix-entry{padding:4px 0}
+  .ix-main{padding:10px 0; min-height:44px}
+}
+
+/* entry navigation, third pass: playground links form their own right-hand column */
+.ix-group{grid-template-columns:170px minmax(0,1fr); gap:0 72px}
+.ix-entry{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:8px 20px}
+.ix-sub a{padding:0 8px}
+.ix-sub a.pg{margin-left:auto}
+@media (max-width: 940px){ .ix-group{grid-template-columns:minmax(0,1fr)} .ix-entry{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -587,44 +640,60 @@ html{scroll-padding-top:146px}
   <div class="wrap">
     <div class="hero-top">
       <h1>µSAM² user guide</h1>
-      <p class="lede">µSAM² segments, tracks and classifies cells in microscopy images inside the napari viewer. Its five tools are in napari under <span class="ui">Plugins &gt; Segment Anything for Microscopy</span>.</p>
+      <p class="lede">µSAM² segments, tracks and classifies cells in microscopy images. It runs inside the napari viewer, under <span class="ui">Plugins &gt; Segment Anything for Microscopy</span>.</p>
     </div>
-    <div class="over">
-      <div>
-        <h2 class="over-h">Contents</h2>
-        <div class="toolindex" role="table" aria-label="Contents">
-          <div class="ti-group" role="row">Setup</div>
-        <a role="row" href="#install" style="--ch:#221D33"><span class="ti-no ti-none" role="cell"></span><span class="ti-name" role="cell">Installation</span><span class="ti-what" role="cell">Install commands for your machine, a check that it worked, and fixes for common errors.</span></a>
-        <a role="row" href="#start" style="--ch:#221D33"><span class="ti-no ti-none" role="cell"></span><span class="ti-name" role="cell">First steps in napari</span><span class="ti-what" role="cell">Open a tool, load an image, compute the embeddings. The same for every tool.</span></a>
-          <div class="ti-group" role="row">The five tools</div>
-        <a role="row" href="#segmentation" style="--ch:#3F3378"><span class="ti-no" role="cell">1</span><span class="ti-name" role="cell">Segmentation Annotator</span><span class="ti-what" role="cell">Outlines individual objects, with prompts or automatically.<small>Works on: 2D images, 3D volumes</small></span></a>
-        <a role="row" href="#tracking" style="--ch:#237A62"><span class="ti-no" role="cell">2</span><span class="ti-name" role="cell">Tracking Annotator</span><span class="ti-what" role="cell">Follows cells over time, including divisions, and exports the lineage.<small>Works on: 2D time series</small></span></a>
-        <a role="row" href="#classifiers" style="--ch:#8A661A"><span class="ti-no" role="cell">3</span><span class="ti-name" role="cell">Object Classifier<small>New in µSAM²</small></span><span class="ti-what" role="cell">Assigns a class to each object that is already segmented, for example the cell type.<small>Works on: image with instance segmentation</small></span></a>
-        <a role="row" href="#classifiers" style="--ch:#8A661A"><span class="ti-no" role="cell">4</span><span class="ti-name" role="cell">Pixel Classifier<small>New in µSAM²</small></span><span class="ti-what" role="cell">Assigns a class to every pixel, for example the tissue type.<small>Works on: image</small></span></a>
-        <a role="row" href="#batch" style="--ch:#B54A2E"><span class="ti-no" role="cell">5</span><span class="ti-name" role="cell">Batch Annotator<small>Redesigned in µSAM²</small></span><span class="ti-what" role="cell">Runs one of the four tasks on a whole folder, one file after the other.<small>Works on: folder of images, volumes or time series</small></span></a>
-          <div class="ti-group" role="row">Look up</div>
-        <a role="row" href="#reference" style="--ch:#221D33"><span class="ti-no ti-none" role="cell"></span><span class="ti-name" role="cell">Reference</span><span class="ti-what" role="cell">Shortcuts per tool, the available models and the terminal commands.</span></a>
-        <a role="row" href="#help" style="--ch:#221D33"><span class="ti-no ti-none" role="cell"></span><span class="ti-name" role="cell">Reporting a problem</span><span class="ti-what" role="cell">A checklist, a report template and where to send it.</span></a>
-        </div>
-      </div>
-      <div>
-        <h2 class="over-h">Common tasks</h2>
-        <ul class="tasklist">
-          <li><a href="#install-commands">Install µSAM²</a></li>
-          <li><a href="#start-steps">Open a tool and load an image</a></li>
-          <li><a href="#seg-interactive">Segment an object with prompts</a></li>
-          <li><a href="#seg-automatic">Segment all objects automatically</a></li>
-          <li><a href="#seg-save">Save the result</a></li>
-          <li><a href="#seg-3d">Segment a 3D volume</a></li>
-          <li><a href="#trk-division">Track a dividing cell</a></li>
-          <li><a href="#cls-steps-guide">Classify cells or tissue</a></li>
-          <li><a href="#batch-widget">Process a whole folder</a></li>
-          <li><a href="#ref-keys">Look up a keyboard shortcut</a></li>
-          <li><a href="#ref-models">Choose a model</a></li>
-          <li><a href="#help-check">Report a problem</a></li>
-        </ul>
-        <p class="tasknote">New here? Read Installation and First steps, then try the <a href="#play-seg">Playground</a> of the Segmentation Annotator.</p>
-      </div>
+    <div class="over index">
+        <section class="ix-group" aria-label="Start here">
+          <div class="ix-label"><h2>Start here</h2><p>In this order, once</p></div>
+          <ul>
+          <li class="ix-entry" style="--ch:#221D33">
+            <a class="ix-main" href="#install"><span class="ix-text"><b>Installation</b><span>Commands for your machine and a check that it worked.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Installation"><a href="#install-commands">Commands</a><a href="#install-check">Check</a><a href="#install-trouble">Troubleshooting</a></div>
+          </li>
+          <li class="ix-entry" style="--ch:#221D33">
+            <a class="ix-main" href="#start"><span class="ix-text"><b>First steps in napari</b><span>Open a tool, load an image, compute the embeddings.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of First steps in napari"><a href="#start-steps">The four steps</a><a href="#start-embeddings">Embeddings</a><a href="#start-settings">Settings</a></div>
+          </li>
+          </ul>
+        </section>
+        <section class="ix-group ix-tools" aria-label="The five tools">
+          <div class="ix-label"><h2>The five tools</h2><p>Pick the one for your task</p></div>
+          <ul>
+          <li class="ix-entry ix-tool" style="--ch:#3F3378">
+            <a class="ix-main" href="#segmentation"><span class="ti-no">1</span><span class="ix-text"><b>Segmentation Annotator</b><span>Outlines individual objects in 2D and 3D.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Segmentation Annotator"><a href="#seg-interactive">Prompts</a><a href="#seg-automatic">Automatic</a><a href="#seg-3d">3D</a><a href="#seg-save">Saving</a><a class="pg" href="#play-seg">Playground</a></div>
+          </li>
+          <li class="ix-entry ix-tool" style="--ch:#237A62">
+            <a class="ix-main" href="#tracking"><span class="ti-no">2</span><span class="ix-text"><b>Tracking Annotator</b><span>Follows cells over time, including divisions.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Tracking Annotator"><a href="#trk-division">Dividing cells</a><a href="#trk-automatic">Automatic</a><a href="#trk-export">Export</a><a class="pg" href="#play-trk">Playground</a></div>
+          </li>
+          <li class="ix-entry ix-tool" style="--ch:#8A661A">
+            <a class="ix-main" href="#classifiers" data-cls="obj"><span class="ti-no">3</span><span class="ix-text"><b>Object Classifier <small>New</small></b><span>Gives each segmented object a class.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Object Classifier"><a href="#cls-steps-guide" data-cls="obj">Step by step</a><a href="#cls-model" data-cls="obj">Models</a><a class="pg" href="#play-cls" data-cls="obj">Playground</a></div>
+          </li>
+          <li class="ix-entry ix-tool" style="--ch:#8A661A">
+            <a class="ix-main" href="#classifiers" data-cls="pix"><span class="ti-no">4</span><span class="ix-text"><b>Pixel Classifier <small>New</small></b><span>Gives every pixel a class, such as a tissue type.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Pixel Classifier"><a href="#cls-steps-guide" data-cls="pix">Step by step</a><a href="#cls-reuse" data-cls="pix">Reuse</a><a class="pg" href="#play-cls" data-cls="pix">Playground</a></div>
+          </li>
+          <li class="ix-entry ix-tool" style="--ch:#B54A2E">
+            <a class="ix-main" href="#batch"><span class="ti-no">5</span><span class="ix-text"><b>Batch Annotator <small>Redesigned</small></b><span>Runs a task on a whole folder of files.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Batch Annotator"><a href="#batch-widget">The widget</a><a href="#batch-moving">Moving through files</a></div>
+          </li>
+          </ul>
+        </section>
+        <section class="ix-group" aria-label="Look up">
+          <div class="ix-label"><h2>Look up</h2><p>While you work</p></div>
+          <ul>
+          <li class="ix-entry" style="--ch:#221D33">
+            <a class="ix-main" href="#reference"><span class="ix-text"><b>Reference</b><span>Everything in one place for quick lookup.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Reference"><a href="#ref-keys">Shortcuts</a><a href="#ref-models">Models</a><a href="#ref-cli">Command line</a></div>
+          </li>
+          <li class="ix-entry" style="--ch:#221D33">
+            <a class="ix-main" href="#help"><span class="ix-text"><b>Reporting a problem</b><span>What to check first and where to send the report.</span></span></a>
+            <div class="ix-sub" aria-label="Sections of Reporting a problem"><a href="#help-check">Checklist</a><a href="#help-template">Template</a><a href="#help-where">Where to report</a></div>
+          </li>
+          </ul>
+        </section>
     </div>
   </div>
 </section>
@@ -2124,7 +2193,7 @@ Full error trace from the terminal and napari:
   mb.addEventListener('click',function(){var o=!navEl.classList.contains('open');navEl.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);});
   document.addEventListener('click',function(ev){
     var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(!a)return;
-    var id=a.getAttribute('href').slice(1);if(!id)return;var t=reveal(id);if(!t)return;
+    var id=a.getAttribute('href').slice(1);if(!id)return;if(a.getAttribute('data-cls'))$(a.getAttribute('data-cls')==='pix'?'sw-pix':'sw-obj').click();var t=reveal(id);if(!t)return;
     ev.preventDefault();closeMenu();var far=Math.abs(t.getBoundingClientRect().top)>window.innerHeight*1.5;t.scrollIntoView({behavior:reduceMotion||far?'instant':'smooth',block:'start'});
     try{history.replaceState(null,'','#'+id);}catch(e){}
   });
