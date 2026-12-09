@@ -159,6 +159,10 @@ section{padding:84px 0}
 .ctl-label{font-size:.85rem; font-weight:700; margin-bottom:6px; display:block}
 .check1{display:inline-flex; align-items:center; gap:8px; font-size:.95rem; cursor:pointer}
 .check1 input{width:18px; height:18px; accent-color:var(--purple-700)}
+.paint{width:100%; height:auto; aspect-ratio:560/380; border-radius:var(--r-ctl); background:var(--tile); touch-action:none; cursor:crosshair; display:block}
+.tkey{font-size:.86rem; color:var(--text-2); max-width:none}
+.tkey b{color:var(--ink)}
+.clspick .sw{vertical-align:-2px; margin-right:7px; border:1.5px solid #fff}
 .subhead{margin-top:28px}
 .subhead h3{font-size:1.6rem; letter-spacing:-0.02em}
 .subhead p{font-size:1.05rem; color:var(--text-2); margin-top:10px; max-width:75ch}
@@ -811,7 +815,7 @@ footer img{height:36px; width:auto}
   <div class="wrap">
     <div class="head">
       <h2>Object and Pixel Classifier</h2>
-      <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one to see its steps.</p>
+      <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one, try it in the demo, then follow the steps for napari.</p>
       <div class="switch" role="group" aria-label="Choose classifier">
         <button type="button" id="sw-obj" aria-pressed="true">Object Classifier</button>
         <button type="button" id="sw-pix" aria-pressed="false">Pixel Classifier</button>
@@ -823,6 +827,33 @@ footer img{height:36px; width:auto}
       <div><dt>You get</dt><dd id="cf-get"></dd></div>
     </dl>
     <div class="stack">
+      <div class="lab" id="demo-cls">
+        <div class="lab-stage">
+          <canvas class="paint" width="1120" height="760" role="img" aria-label="Demo image to paint class examples on"></canvas>
+          <p class="tkey" id="cls-key"></p>
+          <div class="toolpick">
+            <span class="ctl-label" id="clspick-lbl">Class to paint</span>
+            <div class="seg clspick" role="radiogroup" aria-labelledby="clspick-lbl"></div>
+          </div>
+          <p class="hint" aria-live="polite" style="min-height:3.4em"></p>
+          <div class="bar">
+            <button class="kbtn main" data-act="train" type="button">Train and Predict <kbd>Shift</kbd> <kbd>T</kbd></button>
+            <button class="kbtn" data-act="clear" type="button">Clear Annotations <kbd>Shift</kbd> <kbd>C</kbd></button>
+            <button class="kbtn" data-act="toggle" type="button">Hide prediction</button>
+            <button class="linkbtn" data-act="example" type="button">Paint two examples for me</button>
+          </div>
+        </div>
+        <div class="lab-side">
+          <h3 id="cls-title"></h3>
+          <p id="cls-intro"></p>
+          <ol class="flow">
+            <li><b>1. Paint examples</b>Pick a class and draw a short stroke on it. Do this for at least two classes.</li>
+            <li><b>2. Train and Predict <kbd>Shift</kbd> <kbd>T</kbd></b>A random forest learns from your strokes and labels everything else.</li>
+            <li><b>3. Correct and repeat</b>Paint a stroke where the result is wrong and train again.</li>
+          </ol>
+          <p class="lab-note">A simplified simulation with a schematic image. In napari you paint in the <code>annotations</code> layer and the result appears in the <code>prediction</code> layer.</p>
+        </div>
+      </div>
       <div class="grid57">
         <div class="panel">
           <ol class="cls-steps" id="cls-steps"></ol>
@@ -1328,6 +1359,134 @@ Full error trace from the terminal and napari:
     hint(start());draw();demos.push(api);
   })();
 
+  /* ---------- classifier demo (pixel: tissue, object: cells) ---------- */
+  var clsDemo=(function(){
+    var root=$('demo-cls'); function q(s){return root.querySelector(s);}
+    var cv=q('canvas'), ctx=cv.getContext('2d'), W=560, H=380, SC=2, hintEl=q('.hint'), flow=q('.flow'), pick=q('.clspick');
+    var api={root:root,visible:false}, mode=null, label=0, strokes=[], pred=null, stale=false, showPred=true, drag=null;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function hex(c){return [parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];}
+    var M={
+      pix:{title:'Try it: classify tissue',
+        intro:'A schematic piece of stained tissue, as a pathologist sees it. You show the classifier a few strokes per tissue type and it labels every pixel.',
+        key:'<b>Tumor:</b> large, crowded nuclei. <b>Stroma:</b> pink fibres with a few thin nuclei. <b>Inflammatory:</b> many small dark dots. <b>Other:</b> white fat cells.',
+        names:['Tumor','Stroma','Inflammatory','Other'], cols:['#C99A2E','#5A4B99','#4A9E80','#E97A59'],
+        desc:['the tissue with large, crowded nuclei','the pink fibrous tissue','the area with many small dark dots','the white fat cells'],
+        sim:{0:[2,1,3],1:[3,0,2],2:[0,1,3],3:[1,2,0]},
+        ex:[[0,[[415,315],[450,300],[490,318],[525,300]]],[1,[[300,235],[340,215],[385,200],[430,170]]]]},
+      obj:{title:'Try it: classify cells',
+        intro:'These cells are already segmented: every outline is one object. You show the classifier a few cells per type and it labels all the others.',
+        key:'<b>Three kinds of cells:</b> large round, thin elongated and small round. The outlines stand for the instance segmentation you need before you start.',
+        names:['Class 1','Class 2','Class 3'], cols:['#5A4B99','#4A9E80','#E97A59'],
+        desc:['the large round cells','the thin elongated cells','the small round cells'],
+        sim:{0:[2,1],1:[0,2],2:[0,1]},
+        ex:[[0,[[55,80],[105,85]]],[1,[[130,140],[190,160]]]]}
+    };
+    /* pixel mode: ground truth map and schematic H&E image */
+    var SEEDS=[[60,40,3],[150,30,3],[250,45,3],[120,150,2],[230,130,2],[330,110,2],[60,230,2],[200,240,1],[330,210,1],[440,150,1],[500,60,1],[100,330,1],[420,300,0],[500,250,0],[300,330,0],[520,350,0]];
+    var pmap=new Uint8Array(W*H), pbase=document.createElement('canvas'); pbase.width=W*SC; pbase.height=H*SC;
+    (function(){
+      var sm=document.createElement('canvas');sm.width=W;sm.height=H;var sx=sm.getContext('2d'),im=sx.createImageData(W,H),d=im.data;
+      var BASE=[[206,146,190],[241,176,203],[229,178,210],[252,246,243]],r=rng(11);
+      for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+        var wx=x+18*Math.sin(y/37)+10*Math.sin(y/13),wy=y+16*Math.sin(x/41)+8*Math.sin(x/17),bd=1e12,c=0;
+        for(var i=0;i<SEEDS.length;i++){var dx=wx-SEEDS[i][0],dy=wy-SEEDS[i][1],dd=dx*dx+dy*dy;if(dd<bd){bd=dd;c=SEEDS[i][2];}}
+        pmap[y*W+x]=c;var n=(r()-.5)*10,k=(y*W+x)*4;d[k]=BASE[c][0]+n;d[k+1]=BASE[c][1]+n;d[k+2]=BASE[c][2]+n;d[k+3]=255;
+      }
+      sx.putImageData(im,0,0);var b=pbase.getContext('2d');b.drawImage(sm,0,0,W*SC,H*SC);b.scale(SC,SC);
+      function at(x,y){return x<0||y<0||x>=W||y>=H?-1:pmap[(y|0)*W+(x|0)];}
+      function place(n,c,fn){var k=0,t=0;while(k<n&&t<n*40){t++;var x=r()*W,y=r()*H;if(at(x,y)===c&&fn(x,y)!==false)k++;}}
+      place(34,3,function(x,y){var R=13+r()*11;if(at(x-R,y)!==3||at(x+R,y)!==3||at(x,y-R)!==3||at(x,y+R)!==3)return false;b.beginPath();b.arc(x,y,R,0,7);b.fillStyle='#FFFDFC';b.fill();b.lineWidth=1.6;b.strokeStyle='#E3A0BE';b.stroke();});
+      b.lineWidth=1.3;b.strokeStyle='rgba(205,105,155,.5)';
+      place(70,1,function(x,y){b.beginPath();var on=false;for(var s=-30;s<=30;s+=4){var px=x+s*.9,py=y-s*.42+4*Math.sin((x+s)/9);if(at(px,py)===1){on?b.lineTo(px,py):b.moveTo(px,py);on=true;}else on=false;}b.stroke();});
+      place(75,1,function(x,y){b.save();b.translate(x,y);b.rotate(-.44+(r()-.5)*.5);b.beginPath();b.ellipse(0,0,7,2.1,0,0,7);b.fillStyle='#6E4A9A';b.fill();b.restore();});
+      place(250,0,function(x,y){b.save();b.translate(x,y);b.rotate(r()*3);b.beginPath();b.ellipse(0,0,5+r()*2.2,3.8+r()*1.6,0,0,7);b.fillStyle='rgba(86,54,138,.9)';b.fill();b.restore();});
+      place(560,2,function(x,y){b.beginPath();b.arc(x,y,2+r()*.9,0,7);b.fillStyle='#37286B';b.fill();});
+    })();
+    /* object mode: segmented cells of three types */
+    var CELLSO=[[80,80,0,10],[250,95,0,140],[455,80,0,-30],[150,240,0,200],[350,250,0,-60],[500,300,0,80],
+      [160,150,1,20],[370,150,1,-30],[60,300,1,70],[260,330,1,-10],[470,190,1,40],
+      [330,45,2,0],[525,150,2,0],[60,180,2,0],[240,210,2,0],[430,330,2,0],[160,335,2,0]];
+    var blobPath=null, omap=new Uint8Array(W*H);
+    function cellPath(c2,c){
+      c2.save();c2.translate(c[0],c[1]);c2.rotate(c[3]*Math.PI/180);
+      if(c[2]===0){c2.scale(.15,.15);c2.translate(-510,-368);if(!blobPath)blobPath=new Path2D(document.querySelector('#blob').getAttribute('d'));c2.restore();
+        var m=new DOMMatrix().translate(c[0],c[1]).rotate(c[3]).scale(.15).translate(-510,-368),pp=new Path2D();pp.addPath(blobPath,m);return pp;}
+      c2.restore();var e=new Path2D(),a=c[3]*Math.PI/180;
+      if(c[2]===1)e.ellipse(c[0],c[1],46,13,a,0,7);else e.arc(c[0],c[1],15,0,7);return e;
+    }
+    var opaths=null;
+    function buildObj(){
+      var hc=document.createElement('canvas');hc.width=W;hc.height=H;var hx=hc.getContext('2d',{willReadFrequently:true});
+      opaths=CELLSO.map(function(c,i){var pth=cellPath(hx,c);hx.fillStyle='rgb('+(i+1)*10+',0,0)';hx.fill(pth);return pth;});
+      var d=hx.getImageData(0,0,W,H).data;for(var k=0;k<W*H;k++)omap[k]=d[k*4+3]>200?Math.round(d[k*4]/10):0;
+    }
+    function hint(t){hintEl.innerHTML=t;}
+    function setMode(m){
+      if(mode===m)return;mode=m;var c=M[m];if(m==='obj'&&!opaths)buildObj();
+      $('cls-title').textContent=c.title;$('cls-intro').textContent=c.intro;$('cls-key').innerHTML=c.key;
+      pick.innerHTML=c.names.map(function(nm,i){return '<label><input type="radio" name="clspick" id="clspick-'+i+'" value="'+i+'"'+(i===0?' checked':'')+'><span><i class="sw" style="background:'+c.cols[i]+'"></i>'+nm+'</span></label>';}).join('');
+      label=0;strokes=[];pred=null;stale=false;showPred=true;q('[data-act=toggle]').textContent='Hide prediction';
+      hint(start());draw();
+    }
+    function start(){return mode==='pix'?'Start here: choose <b>Tumor</b> and draw a stroke across the crowded nuclei at the bottom right.':'Start here: choose <b>Class 1</b> and draw a stroke across one of the large round cells.';}
+    function draw(){
+      var c=M[mode],step=!strokes.length?0:(!pred||stale)?1:2;
+      Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===step?'on':'';});
+      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W*SC,H*SC);
+      if(mode==='pix'){
+        ctx.drawImage(pbase,0,0);
+        if(pred&&showPred){ctx.globalAlpha=.62;ctx.drawImage(pred.canvas,0,0,W*SC,H*SC);ctx.globalAlpha=1;}
+      }else{
+        ctx.fillStyle='#E7E4EB';ctx.fillRect(0,0,W*SC,H*SC);ctx.setTransform(SC,0,0,SC,0,0);
+        CELLSO.forEach(function(cl,i){ctx.fillStyle=pred&&showPred?c.cols[pred.obj[i]]:'#B9B4C2';ctx.fill(opaths[i]);ctx.lineWidth=1.4;ctx.strokeStyle='#221D33';ctx.stroke(opaths[i]);});
+      }
+      ctx.setTransform(SC,0,0,SC,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+      strokes.concat(drag?[drag]:[]).forEach(function(s){
+        [[10,'#FFFFFF'],[6,c.cols[s.label]]].forEach(function(w){ctx.beginPath();s.pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});if(s.pts.length===1)ctx.lineTo(s.pts[0][0]+.1,s.pts[0][1]);ctx.lineWidth=w[0];ctx.strokeStyle=w[1];ctx.stroke();});
+      });
+    }
+    function samples(s){var out=[];for(var i=0;i<s.pts.length;i++){var a=s.pts[i],b=s.pts[Math.min(i+1,s.pts.length-1)],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(var k=0;k<n;k++){var x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(x>=0&&y>=0&&x<W&&y<H)out.push((y|0)*W+(x|0));}}return out;}
+    function train(){
+      var c=M[mode],K=c.names.length,votes=[],used={},i;
+      for(i=0;i<K;i++)votes.push(new Array(K).fill(0));
+      strokes.forEach(function(s){
+        var seen={};samples(s).forEach(function(k){
+          if(mode==='pix'){votes[pmap[k]][s.label]++;used[s.label]=1;}
+          else{var id=omap[k];if(id&&!seen[id]){seen[id]=1;votes[CELLSO[id-1][2]][s.label]++;used[s.label]=1;}}
+        });
+      });
+      if(Object.keys(used).length<2){hint(strokes.length?'One class is not enough to learn from. Pick a second class and paint a stroke on a different '+(mode==='pix'?'tissue':'kind of cell')+'.':'Paint examples first: pick a class and draw a stroke.');return;}
+      var map=[],unseen=[];
+      for(i=0;i<K;i++){var best=-1,bv=0;votes[i].forEach(function(v,l){if(v>bv){bv=v;best=l;}});map[i]=best;if(best<0)unseen.push(i);}
+      unseen.forEach(function(t){for(var j=0;j<c.sim[t].length;j++){var o=c.sim[t][j];if(unseen.indexOf(o)<0){map[t]=map[o];break;}}});
+      if(mode==='pix'){
+        var pc=document.createElement('canvas');pc.width=W;pc.height=H;var px=pc.getContext('2d'),im=px.createImageData(W,H),d=im.data,rgb=c.cols.map(hex),ok=0;
+        for(var k=0;k<W*H;k++){var l=map[pmap[k]],col=rgb[l];d[k*4]=col[0];d[k*4+1]=col[1];d[k*4+2]=col[2];d[k*4+3]=255;if(l===pmap[k])ok++;}
+        px.putImageData(im,0,0);pred={canvas:pc,acc:Math.round(ok/(W*H)*100)};
+      }else pred={obj:CELLSO.map(function(cl){return map[cl[2]];})};
+      stale=false;showPred=true;q('[data-act=toggle]').textContent='Hide prediction';draw();
+      if(unseen.length){var t=unseen[0];hint('The classifier has never seen '+c.desc[t]+', so it put '+(mode==='pix'?'that area':'them')+' into <b>'+c.names[map[t]]+'</b>. Pick '+(mode==='pix'?'<b>'+c.names[t]+'</b>':'a new class')+', paint a stroke there and train again.'+(mode==='pix'?' Agreement with the reference: '+pred.acc+' %.':''));return;}
+      if(mode==='pix'){hint(pred.acc===100?'Every tissue type has an example now and the prediction matches the reference. In real data you keep correcting until the result is good enough.':'Prediction done, but it agrees with the reference in only '+pred.acc+' % of the image. A stroke seems to carry the wrong class: clear and paint again.');}
+      else{var kinds={};pred.obj.forEach(function(l){kinds[l]=1;});hint(Object.keys(kinds).length===3?'All 17 cells are classified, and each kind of cell has its own class.':'All 17 cells are classified, but two kinds of cells share a class. Check your strokes: each kind needs its own class.');}
+    }
+    function pos(ev){var r=cv.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H];}
+    cv.addEventListener('pointerdown',function(ev){if(ev.button)return;lastDemo=api;try{cv.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();drag={label:label,pts:[pos(ev)]};draw();});
+    cv.addEventListener('pointermove',function(ev){if(!drag)return;drag.pts.push(pos(ev));draw();});
+    function end(){if(!drag)return;strokes.push(drag);drag=null;stale=true;draw();hint('Stroke added for <b>'+M[mode].names[strokes[strokes.length-1].label]+'</b>. Paint more examples or press <b>Shift + T</b> to train.');}
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    pick.addEventListener('change',function(ev){label=+ev.target.value;lastDemo=api;});
+    var acts={train:train,
+      clear:function(){strokes=[];pred=null;stale=false;draw();hint(start());},
+      toggle:function(){showPred=!showPred;q('[data-act=toggle]').textContent=showPred?'Hide prediction':'Show prediction';draw();},
+      example:function(){strokes=M[mode].ex.map(function(e){return {label:e[0],pts:e[1]};});pred=null;stale=true;draw();hint('Two example strokes are painted, one for <b>'+M[mode].names[0]+'</b> and one for <b>'+M[mode].names[1]+'</b>. Press <b>Shift + T</b> to train.');}};
+    Array.prototype.forEach.call(root.querySelectorAll('[data-act]'),function(b){b.addEventListener('click',function(){lastDemo=api;acts[b.getAttribute('data-act')]();});});
+    api.key=function(ev){var k=ev.key.toLowerCase();if(!ev.shiftKey)return;if(k==='t')train();else if(k==='c')acts.clear();};
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){api.visible=e[0].isIntersecting;},{threshold:.25}).observe(root);}else api.visible=true;
+    demos.push(api);
+    return {setMode:setMode};
+  })();
+
   document.addEventListener('keydown',function(ev){
     if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
     var t=ev.target.tagName, ty=ev.target.type;if(t==='TEXTAREA'||t==='SELECT'||(t==='INPUT'&&ty!=='radio'&&ty!=='checkbox'&&ty!=='range'))return;
@@ -1441,7 +1600,7 @@ Full error trace from the terminal and napari:
     var s=c.steps[step], im=$('cls-img');
     im.src='img/'+s.img+'.webp';im.alt=s.alt;im.setAttribute('data-full','img/'+s.img+'-full.webp');
     $('cls-cap').textContent='Step '+(step+1)+' of 4. '+s.cap;
-    $('cf-q').textContent=c.q;$('cf-need').textContent=c.need;$('cf-get').textContent=c.get;
+    clsDemo.setMode(which);$('cf-q').textContent=c.q;$('cf-need').textContent=c.need;$('cf-get').textContent=c.get;
     $('sw-obj').setAttribute('aria-pressed',which==='obj');$('sw-pix').setAttribute('aria-pressed',which==='pix');
     $('cls-prev').disabled=step===0;$('cls-next').disabled=step===3;
   }
