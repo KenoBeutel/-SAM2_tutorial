@@ -604,6 +604,13 @@ html{scroll-padding-top:146px}
 .ix-sub a{padding:0 8px}
 .ix-sub a.pg{margin-left:auto}
 @media (max-width: 940px){ .ix-group{grid-template-columns:minmax(0,1fr)} .ix-entry{grid-template-columns:minmax(0,1fr)} }
+
+/* playground on: the chapter uses the full width, facts and controls move left with it */
+@media (min-width: 941px){
+  .chap.play-on{grid-template-columns:minmax(0,1fr)}
+  .chap.play-on .toc{display:none}
+  .chap.play-on .chap-main [id^="play-"]{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -644,7 +651,7 @@ html{scroll-padding-top:146px}
     </div>
     <div class="over index">
         <section class="ix-group" aria-label="Start here">
-          <div class="ix-label"><h2>Start here</h2><p>In this order, once</p></div>
+          <div class="ix-label"><h2>Start here</h2></div>
           <ul>
           <li class="ix-entry" style="--ch:#221D33">
             <a class="ix-main" href="#install"><span class="ix-text"><b>Installation</b><span>Commands for your machine and a check that it worked.</span></span></a>
@@ -656,8 +663,8 @@ html{scroll-padding-top:146px}
           </li>
           </ul>
         </section>
-        <section class="ix-group ix-tools" aria-label="The five tools">
-          <div class="ix-label"><h2>The five tools</h2><p>Pick the one for your task</p></div>
+        <section class="ix-group ix-tools" aria-label="The tools">
+          <div class="ix-label"><h2>The tools</h2></div>
           <ul>
           <li class="ix-entry ix-tool" style="--ch:#3F3378">
             <a class="ix-main" href="#segmentation"><span class="ti-no">1</span><span class="ix-text"><b>Segmentation Annotator</b><span>Outlines individual objects in 2D and 3D.</span></span></a>
@@ -682,7 +689,7 @@ html{scroll-padding-top:146px}
           </ul>
         </section>
         <section class="ix-group" aria-label="Look up">
-          <div class="ix-label"><h2>Look up</h2><p>While you work</p></div>
+          <div class="ix-label"><h2>Look up</h2></div>
           <ul>
           <li class="ix-entry" style="--ch:#221D33">
             <a class="ix-main" href="#reference"><span class="ix-text"><b>Reference</b><span>Everything in one place for quick lookup.</span></span></a>
@@ -2139,7 +2146,7 @@ Full error trace from the terminal and napari:
     function set(v,store){
       cur=v;
       Array.prototype.forEach.call(btns,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});
-      sw.setAttribute('aria-checked',v==='play');head.classList.toggle('playing',v==='play');
+      sw.setAttribute('aria-checked',v==='play');head.classList.toggle('playing',v==='play');play.closest('.chap').classList.toggle('play-on',v==='play');
       play.hidden=v!=='play';guide.hidden=v==='play';
       if(store){try{localStorage.setItem('musam-view-'+key,v);}catch(e){}}
     }
@@ -2169,23 +2176,6 @@ Full error trace from the terminal and napari:
     var tio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var a=tocLinks[e.target.id];if(!a)return;Array.prototype.forEach.call(a.parentNode.querySelectorAll('a'),function(x){x.removeAttribute('aria-current');});a.setAttribute('aria-current','true');});},{rootMargin:'-15% 0px -70% 0px'});
     for(var tid in tocLinks){var tr=$(tid);if(tr)tio.observe(tr);}
   }
-
-  /* ---------- the section list steps aside while a playground is on screen ---------- */
-  (function(){
-    if(!('IntersectionObserver' in window))return;
-    var obs=[];
-    function build(){
-      obs.forEach(function(o){o.disconnect();});obs=[];
-      for(var k in views){(function(v){
-        var toc=v.play.closest('.chap').querySelector('.toc');
-        if(window.innerWidth<941){toc.classList.remove('off');return;}
-        var bottom=Math.max(0,window.innerHeight-(156+toc.offsetHeight+24));
-        var o=new IntersectionObserver(function(es){toc.classList.toggle('off',es[es.length-1].isIntersecting);},{rootMargin:'-132px 0px -'+bottom+'px 0px'});
-        o.observe(v.play);obs.push(o);
-      })(views[k]);}
-    }
-    build();window.addEventListener('resize',build);
-  })();
 
   /* ---------- menu and in-page links ---------- */
   var navEl=document.querySelector('.nav'), mb=$('menubtn');
