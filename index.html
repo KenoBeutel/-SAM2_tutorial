@@ -1369,15 +1369,15 @@ Full error trace from the terminal and napari:
     var M={
       pix:{title:'Try it: classify tissue',
         intro:'A schematic H&E-stained tissue section, as a pathologist sees it. You show the classifier a few strokes per tissue type and it labels every pixel.',
-        key:'<b>Tumor:</b> large, crowded nuclei. <b>Stroma:</b> pink fibres with a few thin nuclei. <b>Inflammatory:</b> many small dark dots. <b>Other:</b> white fat cells.',
-        names:['Tumor','Stroma','Inflammatory','Other'], cols:['#C99A2E','#5A4B99','#4A9E80','#E97A59'],
+        key:'<b>Four kinds of tissue:</b> large, crowded nuclei (bottom right), pink fibres with a few thin nuclei, many small dark dots, and white fat cells (top left). Which class stands for which tissue is up to you.',
+        names:['Class A','Class B','Class C','Class D'], cols:['#C99A2E','#5A4B99','#4A9E80','#E97A59'],
         desc:['the tissue with large, crowded nuclei','the pink fibrous tissue','the area with many small dark dots','the white fat cells'],
         sim:{0:[2,1,3],1:[3,0,2],2:[0,1,3],3:[1,2,0]},
         ex:[[0,[[415,315],[450,300],[490,318],[525,300]]],[1,[[300,235],[340,215],[385,200],[430,170]]]]},
       obj:{title:'Try it: classify nuclei',
         intro:'A schematic H&E-stained tissue section. Every outlined nucleus is one segmented object. You show the classifier a few nuclei per cell type and it labels all the others.',
-        key:'<b>Tumor:</b> large, pale, oval nuclei. <b>Lymphocyte:</b> small, dark, round. <b>Stroma:</b> thin and elongated. The light outlines are the instance segmentation you need before you start.',
-        names:['Tumor','Lymphocyte','Stroma'], cols:['#C99A2E','#4A9E80','#5A4B99'],
+        key:'<b>Three kinds of nuclei:</b> large, pale and oval, small, dark and round, thin and elongated. Which class stands for which kind is up to you. The light outlines are the instance segmentation you need before you start.',
+        names:['Class A','Class B','Class C'], cols:['#C99A2E','#4A9E80','#5A4B99'],
         desc:['the large pale nuclei','the small dark round nuclei','the thin elongated nuclei'],
         sim:{0:[1,2],1:[0,2],2:[1,0]}, ex:[]}
     };
@@ -1436,7 +1436,7 @@ Full error trace from the terminal and napari:
       label=0;strokes=[];user={};pred=null;stale=false;showPred=true;q('[data-act=toggle]').textContent='Hide prediction';
       hint(start());draw();
     }
-    function start(){return mode==='pix'?'Start here: choose <b>Tumor</b> and draw a stroke across the crowded nuclei at the bottom right.':'Start here: choose <b>Tumor</b> and draw a stroke across one of the large pale nuclei at the top left.';}
+    function start(){return mode==='pix'?'Start here: choose <b>Class A</b> and draw a stroke across the crowded nuclei at the bottom right.':'Start here: choose <b>Class A</b> and draw a stroke across one of the large pale nuclei at the top left.';}
     function draw(){
       var c=M[mode],step=!strokes.length?0:(!pred||stale)?1:2;
       Array.prototype.forEach.call(flow.children,function(li,i){li.className=i===step?'on':'';});
@@ -1479,8 +1479,9 @@ Full error trace from the terminal and napari:
         px.putImageData(im,0,0);pred={canvas:pc,acc:Math.round(ok/(W*H)*100)};
       }else pred={obj:NUC.map(function(n,i){return user[i]!==undefined?user[i]:map[n.type];})};
       stale=false;showPred=true;q('[data-act=toggle]').textContent='Hide prediction';draw();
-      if(unseen.length){var t=unseen[0];hint('The classifier has never seen '+c.desc[t]+', so it put '+(mode==='pix'?'that area':'them')+' into <b>'+c.names[map[t]]+'</b>. Pick <b>'+c.names[t]+'</b>, paint a stroke there and train again.'+(mode==='pix'?' Agreement with the reference: '+pred.acc+' %.':' Nuclei you painted keep the class you gave them.'));return;}
-      if(mode==='pix'){hint(pred.acc===100?'Every tissue type has an example now and the prediction matches the reference. In real data you keep correcting until the result is good enough.':'Prediction done, but it agrees with the reference in only '+pred.acc+' % of the image. A stroke seems to carry the wrong class: clear and paint again.');}
+      var free=c.names.map(function(x,i){return i;}).filter(function(i){return !used[i];});
+      if(unseen.length){var t=unseen[0];hint('The classifier has never seen '+c.desc[t]+', so it put '+(mode==='pix'?'that area':'them')+' into <b>'+c.names[map[t]]+'</b>. '+(free.length?'Pick <b>'+c.names[free[0]]+'</b>, which you have not used yet,':'Pick the class it should get,')+' paint a stroke there and train again.'+(mode==='pix'?'':' Nuclei you painted keep the class you gave them.'));return;}
+      if(mode==='pix'){var dm={};map.forEach(function(l){dm[l]=1;});hint(Object.keys(dm).length===K?'Every kind of tissue has its own class now. In real data you keep correcting until the result is good enough.':'Prediction done, but two kinds of tissue share a class. Paint an example with a different class on one of them and train again.');}
       else{
         var n=Object.keys(user).length,odd=Object.keys(user).filter(function(i){return user[i]!==map[NUC[i].type];}).length,distinct=map[0]!==map[1]&&map[1]!==map[2]&&map[0]!==map[2];
         hint('All '+NUC.length+' nuclei are classified. The '+n+' you painted keep exactly the class you gave them. The others get the class that fits best, judged from all painted nuclei together.'+(odd?' '+odd+(odd===1?' painted nucleus differs':' painted nuclei differ')+' from what the classifier chose for similar nuclei.':'')+(distinct?'':' Two cell types still share a class: paint more examples to separate them.'));
