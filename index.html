@@ -518,6 +518,25 @@ html{scroll-padding-top:146px}
 @keyframes sheen{to{background-position:-200% 0}}
 [id^="guide-"]{scroll-margin-top:0}
 @media (prefers-reduced-motion: reduce){ .headsw button[data-view="play"]{animation:none} }
+
+/* holo switch in the chapter bar: calm when off, foil when on */
+.holosw{margin-left:auto; order:3; display:flex; align-items:center; gap:10px}
+.hs-label{font:700 .9375rem var(--font); min-height:44px; padding:0 2px; border:0; background:none; color:rgba(255,255,255,.62); cursor:pointer; transition:color .25s}
+.hs-label:hover{color:#fff}
+.hs-label[aria-pressed="true"]{color:#fff}
+.hs-switch{--ha:0deg; --hx:50%; font:inherit; flex:none; position:relative; width:72px; height:38px; padding:0; border-radius:19px; border:2px solid rgba(255,255,255,.8); background:rgba(20,16,40,.38); cursor:pointer; overflow:hidden; transition:border-color .3s}
+.hs-switch::before{content:""; position:absolute; inset:0; background:linear-gradient(100deg,#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99); background-size:260% 100%; background-position:var(--hx) 0; opacity:0; transition:opacity .4s, background-position .25s}
+.hs-switch::after{content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%); transform:translateX(-120%)}
+.hs-switch[aria-checked="true"]{border-color:#fff}
+.hs-switch[aria-checked="true"]::before{opacity:1}
+.hs-switch[aria-checked="true"]::after{animation:hs-flash .7s ease-out}
+.hs-knob{position:absolute; z-index:1; top:3px; left:3px; width:28px; height:28px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(20,16,40,.45); transition:transform .38s cubic-bezier(.3,1.4,.5,1)}
+.hs-switch[aria-checked="true"] .hs-knob{transform:translateX(34px); background:conic-gradient(from var(--ha),#fff,#E4DFF2,#DCEFE7,#fff,#F8EBCB,#FCE4DA,#fff)}
+@keyframes hs-flash{to{transform:translateX(120%)}}
+.head::after{content:""; position:absolute; left:-100vmax; right:-100vmax; bottom:0; height:4px; background:linear-gradient(90deg,#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99,#4A9E80,#E2B54E,#E97A59,#5A4B99,#4A9E80,#E2B54E,#E97A59); transform:scaleX(0); transition:transform .6s ease}
+.head.playing::after{transform:scaleX(1)}
+@media (max-width: 940px){ .holosw{gap:6px} .hs-label[data-view="guide"]{display:none} .hs-switch{width:64px; height:36px} .hs-knob{width:26px; height:26px} .hs-switch[aria-checked="true"] .hs-knob{transform:translateX(28px)} }
+@media (prefers-reduced-motion: reduce){ .hs-switch[aria-checked="true"]::after{animation:none} }
 </style>
 </head>
 <body>
@@ -732,7 +751,11 @@ html{scroll-padding-top:146px}
     <div class="head">
       <p class="kicker">Tool 1 of 5</p>
       <h2>Segmentation Annotator</h2>
-      <div class="headsw" data-view-for="seg" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
+      <div class="holosw" data-view-for="seg">
+        <button type="button" class="hs-label" data-view="guide" aria-pressed="true">Guide</button>
+        <button type="button" class="hs-switch" role="switch" aria-checked="false" aria-label="Playground"><span class="hs-knob"></span></button>
+        <button type="button" class="hs-label" data-view="play" aria-pressed="false">Playground</button>
+      </div>
     </div>
     <p class="chap-lede">Outlines individual objects. This chapter covers interactive prompts, automatic segmentation, the layers and 3D volumes.</p>
     <div class="chap">
@@ -950,7 +973,11 @@ html{scroll-padding-top:146px}
     <div class="head">
       <p class="kicker">Tool 2 of 5</p>
       <h2>Tracking Annotator</h2>
-      <div class="headsw" data-view-for="trk" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
+      <div class="holosw" data-view-for="trk">
+        <button type="button" class="hs-label" data-view="guide" aria-pressed="true">Guide</button>
+        <button type="button" class="hs-switch" role="switch" aria-checked="false" aria-label="Playground"><span class="hs-knob"></span></button>
+        <button type="button" class="hs-label" data-view="play" aria-pressed="false">Playground</button>
+      </div>
     </div>
     <p class="chap-lede">Follows cells through a 2D time series. This chapter covers interactive tracking with cell divisions, automatic tracking and the export.</p>
     <div class="chap">
@@ -1076,7 +1103,11 @@ html{scroll-padding-top:146px}
     <div class="head">
       <p class="kicker">Tools 3 and 4 of 5</p>
       <h2>Object and Pixel Classifier</h2>
-      <div class="headsw" data-view-for="cls" role="group" aria-label="View"><button type="button" data-view="guide" aria-pressed="true">Guide</button><button type="button" data-view="play" aria-pressed="false">Playground</button></div>
+      <div class="holosw" data-view-for="cls">
+        <button type="button" class="hs-label" data-view="guide" aria-pressed="true">Guide</button>
+        <button type="button" class="hs-switch" role="switch" aria-checked="false" aria-label="Playground"><span class="hs-knob"></span></button>
+        <button type="button" class="hs-label" data-view="play" aria-pressed="false">Playground</button>
+      </div>
     </div>
     <p class="chap-lede">Assign classes to segmented objects or to every pixel, learned from a few brush strokes. Choose a classifier. This chapter covers the workflow, the model choice and reusing a trained classifier.</p>
     <div class="chap">
@@ -2021,13 +2052,18 @@ Full error trace from the terminal and napari:
   /* ---------- view switch per chapter (Guide / Playground), remembered ---------- */
   var views={}, reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   ['seg','trk','cls'].forEach(function(key){
-    var play=$('play-'+key), guide=$('guide-'+key), btns=document.querySelectorAll('[data-view-for="'+key+'"] [data-view]');
+    var play=$('play-'+key), guide=$('guide-'+key), box=document.querySelector('[data-view-for="'+key+'"]'), btns=box.querySelectorAll('[data-view]'), sw=box.querySelector('.hs-switch'), head=box.closest('.head'), cur='guide';
     function set(v,store){
+      cur=v;
       Array.prototype.forEach.call(btns,function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v);});
+      sw.setAttribute('aria-checked',v==='play');head.classList.toggle('playing',v==='play');
       play.hidden=v!=='play';guide.hidden=v==='play';
       if(store){try{localStorage.setItem('musam-view-'+key,v);}catch(e){}}
     }
-    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-view');set(v,true);(v==='play'?play:guide).scrollIntoView({behavior:'instant',block:'start'});});});
+    function user(v){set(v,true);(v==='play'?play:guide).scrollIntoView({behavior:'instant',block:'start'});}
+    Array.prototype.forEach.call(btns,function(b){b.addEventListener('click',function(){user(b.getAttribute('data-view'));});});
+    sw.addEventListener('click',function(){user(cur==='play'?'guide':'play');});
+    box.addEventListener('pointermove',function(ev){var r=sw.getBoundingClientRect();sw.style.setProperty('--ha',Math.round(Math.atan2(ev.clientY-(r.top+r.height/2),ev.clientX-(r.left+r.width/2))*180/Math.PI)+'deg');sw.style.setProperty('--hx',Math.round((ev.clientX-r.left)/r.width*100)+'%');});
     var saved=null;try{saved=localStorage.getItem('musam-view-'+key);}catch(e){}
     set(saved==='play'?'play':'guide',false);views[key]={set:set,play:play,guide:guide};
   });
