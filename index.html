@@ -57,7 +57,7 @@ kbd{display:inline-block; min-width:1.9em; text-align:center; font-size:.8rem; f
 .nav ul::-webkit-scrollbar{display:none}
 .nav a.link{display:block; padding:8px 12px; border-radius:var(--r-ctl); color:var(--text-2); text-decoration:none; font-size:.93rem; white-space:nowrap}
 .nav a.link:hover{background:var(--n100); color:var(--ink)}
-.nav a.link[aria-current="true"]{background:var(--purple-100); color:var(--purple-900); font-weight:700}
+.nav a.link[aria-current="true"]{background:var(--ch,var(--ink)); color:#fff; font-weight:700}
 .progress{position:absolute; left:0; bottom:-1px; height:3px; width:100%; background:var(--purple-500); transform-origin:0 50%; transform:scaleX(0)}
 @supports (animation-timeline: scroll()){
   .progress{animation:grow linear both; animation-timeline:scroll(root)}
@@ -78,9 +78,15 @@ kbd{display:inline-block; min-width:1.9em; text-align:center; font-size:.8rem; f
 .linkbtn{font:400 .9rem var(--font); color:var(--purple-700); background:none; border:0; padding:8px 4px; text-decoration:underline; cursor:pointer}
 
 /* chapter scaffolding */
-section{padding:84px 0}
-.band{background:var(--lavender); border-block:1px solid var(--line)}
-.head{margin-bottom:32px}
+/* chapters: every chapter opens with a full-width band in its own colour */
+main{overflow-x:clip}
+section{padding:0 0 88px}
+.head{position:relative; z-index:0; padding:50px 0 42px; margin-bottom:40px; color:#fff}
+.head::before{content:""; position:absolute; top:0; bottom:0; left:-100vmax; right:-100vmax; background:var(--ch,var(--ink)); z-index:-1}
+.head h2{font-size:clamp(2rem,3.6vw,2.9rem)}
+.head .lede{color:rgba(255,255,255,.92)}
+.head .ui{color:#fff}
+.kicker{font-size:.92rem; font-weight:700; margin-bottom:10px; color:rgba(255,255,255,.9)}
 .stack{display:grid; gap:var(--gap)}
 .grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:start}
 .grid75{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:var(--gap); align-items:start}
@@ -103,8 +109,8 @@ section{padding:84px 0}
 .sw3 i{width:7px; height:14px; display:block}
 .sw3 i:first-child{border-radius:4px 0 0 4px} .sw3 i:last-child{border-radius:0 4px 4px 0}
 .facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin-bottom:var(--gap)}
-.facts div{padding:2px 0 2px 16px; border-left:3px solid var(--purple-500)}
-.facts dt{font-size:.85rem; font-weight:700; color:var(--purple-700)}
+.facts div{padding:2px 0 2px 16px; border-left:4px solid var(--ch,var(--purple-500))}
+.facts dt{font-size:.85rem; font-weight:700; color:var(--ch,var(--purple-700))}
 .facts dd{margin:2px 0 0; font-size:.98rem}
 .num{list-style:none; counter-reset:n; display:grid; gap:16px}
 .num > li{counter-increment:n; display:grid; grid-template-columns:30px minmax(0,1fr); gap:12px; font-size:.98rem; color:var(--text-2)}
@@ -118,7 +124,7 @@ section{padding:84px 0}
 .keyline span{display:inline-flex; align-items:center; gap:7px; white-space:nowrap}
 
 /* hero */
-.hero{padding:52px 0 72px}
+.hero{padding:52px 0 80px}
 .hero-top{max-width:780px; margin-bottom:36px}
 .cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px}
 
@@ -162,7 +168,8 @@ section{padding:84px 0}
 .paint{width:100%; height:auto; aspect-ratio:560/380; border-radius:var(--r-ctl); background:var(--tile); touch-action:none; cursor:crosshair; display:block}
 .tkey{font-size:.86rem; color:var(--text-2); max-width:none}
 .tkey b{color:var(--ink)}
-.clspick .sw{vertical-align:-2px; margin-right:7px; border:1.5px solid #fff}
+.clspick .sw{vertical-align:-2px; margin-right:7px}
+.clspick input:checked + span{background:var(--card); color:var(--ink); border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink); font-weight:700}
 .subhead{margin-top:28px}
 .subhead h3{font-size:1.6rem; letter-spacing:-0.02em}
 .subhead p{font-size:1.05rem; color:var(--text-2); margin-top:10px; max-width:75ch}
@@ -214,19 +221,17 @@ legend{font-weight:700; padding:0; margin-bottom:10px}
 .donelist li{display:grid; grid-template-columns:22px minmax(0,1fr); gap:8px}
 .donelist li::before{content:""; width:10px; height:10px; margin-top:8px; border-radius:50%; background:var(--teal-500)}
 
-/* tools */
+/* tools: one colour per tool, repeated in the chapter head and the navigation */
 .tools{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px}
-.tool{grid-column:span 2; display:flex; flex-direction:column; gap:10px; padding:24px; border-radius:var(--r-card); background:var(--card); border:1px solid var(--line); color:var(--ink); text-decoration:none; transition:transform .2s, border-color .2s}
-.tool:hover{transform:translateY(-3px); border-color:var(--purple-500); color:var(--ink)}
+.tool{grid-column:span 2; display:flex; flex-direction:column; gap:8px; padding:0 24px 22px; border-radius:var(--r-card); background:var(--card); border:1px solid var(--line); color:var(--ink); text-decoration:none; overflow:hidden; transition:transform .2s, border-color .2s}
+.tool::before{content:""; height:10px; margin:0 -24px 14px; background:var(--ch)}
+.tool:hover{transform:translateY(-3px); border-color:var(--ch); color:var(--ink)}
 .tool.wide{grid-column:span 3}
-.tool.dark{background:var(--purple-700); border-color:var(--purple-700); color:#fff}
-.tool.dark:hover{color:#fff}
-.tool.dark p{color:var(--purple-100)}
-.tool.tint{background:var(--purple-100); border-color:var(--purple-100)}
+.tool .no{font-size:.88rem; font-weight:700; color:var(--ch); display:flex; align-items:center; gap:10px}
 .tool p{font-size:.97rem; color:var(--text-2)}
-.tool .go{margin-top:auto; padding-top:10px; font-weight:700; font-size:.92rem}
-.tool .tag{align-self:flex-start}
-.tool.dark .tag{background:var(--ivory); color:var(--purple-900)}
+.tool .go{margin-top:auto; padding-top:10px; font-weight:700; font-size:.92rem; color:var(--ch)}
+.tool .tag{background:var(--n100); color:var(--ink)}
+.toolnote{margin-top:16px; font-size:.92rem; color:var(--text-2)}
 
 /* start */
 .start{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); list-style:none; counter-reset:s}
@@ -255,6 +260,12 @@ legend{font-weight:700; padding:0; margin-bottom:10px}
 .trk-ctl input[type=range]{width:100%; accent-color:var(--purple-700)}
 .readout{display:flex; flex-wrap:wrap; gap:6px 20px; font:400 .85rem var(--mono); color:var(--text-2); margin:8px 4px 4px}
 .readout b{color:var(--ink)}
+.trk-set{display:flex; flex-wrap:wrap; gap:14px 28px; margin:14px 4px 0}
+.trk-set .ctl-label{font-family:var(--mono); font-size:.82rem}
+.track .hint{margin:14px 4px 12px; min-height:4.4em}
+.track .bar{margin:0 4px 4px}
+.track .stage{background:transparent; border-radius:0; cursor:default}
+.track .stage .tcell{cursor:crosshair}
 .dsteps{list-style:none; display:grid; gap:6px; counter-reset:n}
 .dsteps button{counter-increment:n; width:100%; text-align:left; font:400 .96rem/1.45 var(--font); color:var(--text-2); background:transparent; border:1px solid transparent; border-radius:var(--r-ctl); padding:10px 12px; cursor:pointer; display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px}
 .dsteps button::before{content:counter(n); width:28px; height:28px; border-radius:50%; background:var(--purple-100); color:var(--purple-900); font-weight:700; font-size:.9rem; display:grid; place-items:center}
@@ -329,7 +340,8 @@ footer img{height:36px; width:auto}
 @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
 
 @media (max-width: 940px){
-  section{padding:60px 0}
+  section{padding:0 0 64px}
+  .head{padding:38px 0 32px; margin-bottom:28px}
   .grid2,.grid75,.grid57,.lab{grid-template-columns:minmax(0,1fr)}
   .lab{display:flex; flex-direction:column; gap:14px; padding:22px 0}
   .lab-side{display:contents}
@@ -441,9 +453,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= INSTALL ================= -->
-<section id="install" class="band">
+<section id="install" style="--ch:#221D33">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Setup</p>
       <h2>Install µSAM²</h2>
       <p class="lede">Pick your machine and method. You get the exact commands, in order, to paste into a terminal.</p>
     </div>
@@ -510,49 +523,54 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= TOOLS ================= -->
-<section id="tools">
+<section id="tools" style="--ch:#221D33">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Overview</p>
       <h2>Five tools in one napari plugin</h2>
       <p class="lede">All of them live under <span class="ui">Plugins &gt; Segment Anything for Microscopy</span>. Choose by the question you want to answer.</p>
     </div>
     <div class="tools">
-      <a class="tool dark" href="#segmentation">
+      <a class="tool" href="#segmentation" style="--ch:#3F3378">
+        <span class="no">Tool 1</span>
         <h3>Segmentation Annotator</h3>
         <p>Outline individual cells or structures in 2D images and 3D volumes, with prompts or fully automatic.</p>
         <span class="go">Which objects are in my image?</span>
       </a>
-      <a class="tool" href="#tracking">
+      <a class="tool" href="#tracking" style="--ch:#237A62">
+        <span class="no">Tool 2</span>
         <h3>Tracking Annotator</h3>
         <p>Follow cells through a 2D time series, including divisions, and export the lineage.</p>
         <span class="go">Where does each cell go?</span>
       </a>
-      <a class="tool tint" href="#classifiers">
-        <span class="tag">New in µSAM²</span>
+      <a class="tool" href="#classifiers" style="--ch:#8A661A">
+        <span class="no">Tool 3 <span class="tag">New in µSAM²</span></span>
         <h3>Object Classifier</h3>
         <p>Sort already segmented objects into classes, for example different cell types.</p>
         <span class="go">What kind of cell is this?</span>
       </a>
-      <a class="tool wide tint" href="#classifiers">
-        <span class="tag">New in µSAM²</span>
+      <a class="tool wide" href="#classifiers" style="--ch:#8A661A">
+        <span class="no">Tool 4 <span class="tag">New in µSAM²</span></span>
         <h3>Pixel Classifier</h3>
         <p>Paint a few strokes and get a per-pixel (semantic) segmentation, for example of tissue regions.</p>
         <span class="go">Which region is which?</span>
       </a>
-      <a class="tool wide" href="#batch">
-        <span class="tag">Redesigned</span>
+      <a class="tool wide" href="#batch" style="--ch:#B54A2E">
+        <span class="no">Tool 5 <span class="tag">Redesigned</span></span>
         <h3>Batch Annotator</h3>
         <p>Run any of the four tasks over a whole folder of images, volumes or time series, one file after the other.</p>
         <span class="go">How do I get through 200 files?</span>
       </a>
     </div>
+    <p class="toolnote">Each tool has its own colour. You find it again at the top of its chapter and in the navigation.</p>
   </div>
 </section>
 
 <!-- ================= FIRST STEPS ================= -->
-<section id="start" class="band">
+<section id="start" style="--ch:#221D33">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Basics for every tool</p>
       <h2>Every tool starts the same way</h2>
       <p class="lede">These four steps come before everything else, whichever tool you use.</p>
     </div>
@@ -589,9 +607,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= SEGMENTATION ================= -->
-<section id="segmentation">
+<section id="segmentation" style="--ch:#3F3378">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Tool 1 of 5</p>
       <h2>Segmentation Annotator</h2>
       <p class="lede">Segment one object at a time with prompts, or let the model find all objects and correct the rest by hand.</p>
     </div>
@@ -776,9 +795,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= TRACKING ================= -->
-<section id="tracking" class="band">
+<section id="tracking" style="--ch:#237A62">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Tool 2 of 5</p>
       <h2>Tracking Annotator</h2>
       <p class="lede">Tracking works like 3D segmentation with time as the third axis. Only cell divisions need extra steps.</p>
     </div>
@@ -797,9 +817,9 @@ footer img{height:36px; width:auto}
       <div class="holo" id="play-trk" hidden>
       <div class="grid75 stretch holo-in">
         <div class="panel track">
-          <svg viewBox="0 0 560 330" role="img" aria-labelledby="trk-title">
-            <title id="trk-title">A cell moving through eight frames and dividing into two daughter cells after frame 3</title>
+          <svg id="trk-svg" class="stage" viewBox="0 0 560 330" role="group" aria-label="Time series with a dividing cell and its lineage">
             <rect x="0" y="0" width="560" height="210" rx="10" fill="#E7E4EB"/>
+            <text id="trk-frame" x="16" y="28" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#221D33"></text>
             <g id="trk-cells"></g>
             <g id="trk-lineage" font-family="Arial, Helvetica, sans-serif" font-size="14"></g>
           </svg>
@@ -808,19 +828,42 @@ footer img{height:36px; width:auto}
             <input type="range" id="frame" min="0" max="7" step="1" value="0" aria-label="Frame">
             <button class="kbtn" id="f-next" type="button">Next frame</button>
           </div>
-          <div class="readout"><span>frame: <b id="frame-n">t0</b></span><span>track_state: <b id="r-state">track</b></span><span>track_id: <b id="r-id">1</b></span><span>prompt: <b id="r-prompt"></b></span></div>
-          <div class="sep" style="margin:16px 4px 4px; padding-top:14px; border-top:1px solid var(--line)"><p><b style="color:var(--ink)">How to read this.</b> The grey area is the image at the current frame. A green plus marks a frame where you place a point prompt yourself: at the start, before the division and on each daughter. In all other frames the cell is followed without a new prompt. The lines below are the lineage: one line per <code>track_id</code>, the fork is the division. The readout shows what you set in the widget at this frame.</p></div>
+          <div class="trk-set">
+            <div>
+              <span class="ctl-label" id="ts-lbl">track_state</span>
+              <div class="seg" role="radiogroup" aria-labelledby="ts-lbl">
+                <label><input type="radio" name="trk-state" id="ts-track" value="track" checked><span>track</span></label>
+                <label><input type="radio" name="trk-state" id="ts-division" value="division"><span>division</span></label>
+              </div>
+            </div>
+            <div>
+              <span class="ctl-label" id="ti-lbl">track_id</span>
+              <div class="seg" role="radiogroup" aria-labelledby="ti-lbl">
+                <label><input type="radio" name="trk-id" id="ti-1" value="1" checked><span>1</span></label>
+                <label><input type="radio" name="trk-id" id="ti-2" value="2"><span>2</span></label>
+                <label><input type="radio" name="trk-id" id="ti-3" value="3"><span>3</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="trk-hint" aria-live="polite"></p>
+          <div class="bar">
+            <button class="kbtn main" id="trk-seg" type="button">Segment Object <kbd>S</kbd></button>
+            <button class="kbtn main" id="trk-commit" type="button">Commit <kbd>C</kbd></button>
+            <button class="kbtn" id="trk-clear" type="button">Clear <kbd>Shift</kbd> <kbd>C</kbd></button>
+            <button class="linkbtn" id="trk-reset" type="button">Reset</button>
+          </div>
         </div>
         <div class="panel">
-          <h3>Tracking a dividing cell</h3>
-          <p style="margin-bottom:12px">Move through the frames, or click a step to jump there.</p>
+          <h3>Track a dividing cell yourself</h3>
+          <p style="margin-bottom:12px">Click the cell to place a point, set <code>track_state</code> and <code>track_id</code> like in the widget, then segment. The highlighted step is the next one. Click a step to jump to its frame.</p>
           <ol class="dsteps" id="dsteps">
-            <li><button type="button" data-f="0"><span><b>Track the mother cell</b>In the first frame, place a point on the cell (a box or scribble works too). Tick Apply to Volume and press S. The cell is followed through the frames.</span></button></li>
-            <li><button type="button" data-f="3"><span><b>Mark the division</b>Go to the last frame before the split. Place a point on the cell, set track_state to division and run Segment Object again.</span></button></li>
-            <li><button type="button" data-f="4"><span><b>Track the first daughter</b>In the first frame after the split, place a point on one daughter. Set track_state to track and change track_id from 1 to 2.</span></button></li>
-            <li><button type="button" data-f="4"><span><b>Track the second daughter</b>Back in that frame, place a point on the other daughter and change track_id from 2 to 3.</span></button></li>
-            <li><button type="button" data-f="7"><span><b>Repeat and commit</b>Follow each daughter until its next division and repeat. Commit when the lineage is complete.</span></button></li>
+            <li><button type="button" data-f="0"><span><b>Track the mother cell</b>In frame t0, click the cell. Keep track_state on track and track_id on 1, then press S.</span></button></li>
+            <li><button type="button" data-f="3"><span><b>Mark the division</b>Go to t3, the last frame before the split. Click the cell, set track_state to division and press S.</span></button></li>
+            <li><button type="button" data-f="4"><span><b>Track the first daughter</b>Go to t4 and click one daughter. Set track_state back to track, track_id to 2, and press S.</span></button></li>
+            <li><button type="button" data-f="4"><span><b>Track the second daughter</b>In the same frame, click the other daughter, set track_id to 3 and press S.</span></button></li>
+            <li><button type="button" data-f="7"><span><b>Commit</b>Check the lineage below the image, then press C.</span></button></li>
           </ol>
+          <p class="lab-note" style="margin-top:14px">A simplified simulation. The lines below the image are the lineage: one line per track_id, the fork is the division.</p>
         </div>
       </div>
       </div>
@@ -871,9 +914,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= CLASSIFIERS ================= -->
-<section id="classifiers">
+<section id="classifiers" style="--ch:#8A661A">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Tools 3 and 4 of 5</p>
       <h2>Object and Pixel Classifier</h2>
       <p class="lede">Both learn from a few brush strokes and train a random forest in seconds. Choose one and follow the steps, or switch on the Playground to try it yourself.</p>
       <div class="switch" role="group" aria-label="Choose classifier">
@@ -966,9 +1010,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= BATCH ================= -->
-<section id="batch" class="band">
+<section id="batch" style="--ch:#B54A2E">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Tool 5 of 5</p>
       <h2>Batch Annotator</h2>
       <p class="lede">One widget for a whole folder. It opens your files one after the other in the tool for your task and saves each result.</p>
     </div>
@@ -1017,9 +1062,10 @@ footer img{height:36px; width:auto}
 </section>
 
 <!-- ================= REFERENCE ================= -->
-<section id="reference">
+<section id="reference" style="--ch:#221D33">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Look up</p>
       <h2>Keys, models and commands</h2>
       <p class="lede">Everything to look up while you work.</p>
     </div>
@@ -1100,9 +1146,10 @@ micro_sam train -i images/ --image_key '*.tif' -l labels/ --label_key '*.tif' --
 </section>
 
 <!-- ================= HELP ================= -->
-<section id="help" class="band">
+<section id="help" style="--ch:#221D33">
   <div class="wrap">
     <div class="head">
+      <p class="kicker">Support</p>
       <h2>Found a bug?</h2>
       <p class="lede">µSAM² changes quickly. Go through the list before you report. It saves everyone a round of questions.</p>
     </div>
@@ -1620,45 +1667,103 @@ Full error trace from the terminal and napari:
   }
   copier($('copy'),$('cmd'));copier($('copy2'),$('cmd2'));copier($('copy3'),$('tpl'),true);
 
-  /* ---------- tracking ---------- */
-  var gT=$('trk-cells'), gL=$('trk-lineage'), COL={1:'#5A4B99',2:'#4A9E80',3:'#E97A59'}, TXT={1:'#3F3378',2:'#237A62',3:'#B54A2E'};
-  function fx(t){return 70+t*60;}
+  /* ---------- tracking playground ---------- */
   (function(){
-    var y1=268,y2=246,y3=290;
-    gL.appendChild(el('path',{d:'M'+fx(0)+' '+y1+'H'+fx(3),stroke:COL[1],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
-    gL.appendChild(el('path',{d:'M'+fx(3)+' '+y1+'C'+(fx(3)+30)+' '+y1+' '+(fx(4)-30)+' '+y2+' '+fx(4)+' '+y2+'H'+fx(7),stroke:COL[2],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
-    gL.appendChild(el('path',{d:'M'+fx(3)+' '+y1+'C'+(fx(3)+30)+' '+y1+' '+(fx(4)-30)+' '+y3+' '+fx(4)+' '+y3+'H'+fx(7),stroke:COL[3],'stroke-width':4,'stroke-linecap':'round',fill:'none'}));
-    [[1,fx(0)-56,y1+5],[2,fx(7)+10,y2+5],[3,fx(7)+10,y3+5]].forEach(function(a){var t=el('text',{x:a[1],y:a[2],fill:TXT[a[0]],'font-weight':'bold'});t.textContent='id '+a[0];gL.appendChild(t);});
-    for(var t=0;t<8;t++){var tx=el('text',{x:fx(t),y:322,'text-anchor':'middle',fill:'#4A4559'});tx.textContent='t'+t;gL.appendChild(tx);}
-    gL.appendChild(el('line',{id:'cursor',x1:fx(0),x2:fx(0),y1:228,y2:306,stroke:'#221D33','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+    var root=$('play-trk'), svg=$('trk-svg'), gT=$('trk-cells'), gL=$('trk-lineage'), fr=$('frame'), hintEl=$('trk-hint');
+    var COL={1:'#5A4B99',2:'#4A9E80',3:'#E97A59'}, TXT={1:'#3F3378',2:'#237A62',3:'#B54A2E'}, GREY='#B9B4C2';
+    var st, api={root:root,visible:false}, dbtns=$('dsteps').querySelectorAll('button');
+    function fresh(){st={t:0,tracked:false,division:false,ids:{a:0,b:0},prompt:null,committed:false};}
+    function fx(t){return 70+t*60;}
+    function hint(x){hintEl.innerHTML=x;}
+    function val(name){return root.querySelector('input[name='+name+']:checked').value;}
+    function setRadio(id){$(id).checked=true;}
+    function geo(k,t){
+      if(k==='m')return {x:80+t*55,y:100,s:.19+(t===3?.02:0),r:20+t*12};
+      var d=t-3,sg=k==='a'?-1:1;return {x:235+d*42,y:100+sg*(24+d*9),s:.13,r:k==='a'?40+d*10:200-d*10};
+    }
+    function idOf(k){return k==='m'?(st.tracked?1:0):st.ids[k];}
+    function step(){return !st.tracked?0:!st.division?1:!(st.ids.a||st.ids.b)?2:!(st.ids.a&&st.ids.b)?3:4;}
+    function draw(){
+      var t=st.t; empty(gT); empty(gL);
+      $('trk-frame').textContent='Frame t'+t;
+      (t<=3?['m']:['a','b']).forEach(function(k){
+        var g=geo(k,t), id=idOf(k);
+        var u=el('use',{href:'#blob',transform:'translate('+g.x+' '+g.y+') rotate('+g.r+') scale('+g.s+')',fill:id?COL[id]:GREY,'class':'tcell','data-k':k,tabindex:'0',role:'button','aria-label':k==='m'?'Cell':'Daughter cell'});
+        u.addEventListener('click',function(ev){var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());place(k,p.x,p.y);});
+        u.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();place(k,g.x,g.y);}});
+        gT.appendChild(u);
+        if(id){var tx=el('text',k==='m'?{x:g.x,y:g.y+72,'text-anchor':'middle'}:{x:g.x+46,y:g.y+5,'text-anchor':'start'});tx.setAttribute('font-family','Arial, Helvetica, sans-serif');tx.setAttribute('font-size','16');tx.setAttribute('font-weight','bold');tx.setAttribute('fill',TXT[id]);tx.textContent='track_id '+id+(k==='m'&&st.division&&t===3?', division':'');gT.appendChild(tx);}
+      });
+      if(st.prompt&&st.prompt.t===t){
+        var g2=el('g',{transform:'translate('+st.prompt.x.toFixed(1)+' '+st.prompt.y.toFixed(1)+')','pointer-events':'none'});
+        g2.appendChild(el('circle',{r:11,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2.5}));
+        g2.appendChild(el('path',{d:'M-5 0H5M0-5V5',stroke:'#FBF2E9','stroke-width':3,'stroke-linecap':'round'}));gT.appendChild(g2);
+      }
+      /* lineage */
+      var y1=268,ya=246,yb=290;
+      function line(d,c,dash){gL.appendChild(el('path',{d:d,stroke:c,'stroke-width':4,'stroke-linecap':'round',fill:'none','stroke-dasharray':dash||'none'}));}
+      function lab(s,x,y,c){var tx=el('text',{x:x,y:y,fill:c,'font-weight':'bold'});tx.textContent=s;gL.appendChild(tx);}
+      line('M'+fx(0)+' '+y1+'H'+fx(3),st.tracked?COL[1]:'#D8D4DE',st.tracked?null:'2 8');
+      if(st.tracked)lab('id 1',fx(0)-56,y1+5,TXT[1]);
+      [['a',ya],['b',yb]].forEach(function(e){
+        var id=st.ids[e[0]],pth='M'+fx(3)+' '+y1+'C'+(fx(3)+30)+' '+y1+' '+(fx(4)-30)+' '+e[1]+' '+fx(4)+' '+e[1]+'H'+fx(7);
+        line(pth,id?COL[id]:(st.division?'#B9B4C2':'#D8D4DE'),id?null:'2 8');
+        if(id)lab('id '+id,fx(7)+10,e[1]+5,TXT[id]);
+      });
+      if(st.division)gL.appendChild(el('circle',{cx:fx(3),cy:y1,r:7,fill:'#FBF2E9',stroke:COL[1],'stroke-width':4}));
+      for(var i=0;i<8;i++){var tk=el('text',{x:fx(i),y:322,'text-anchor':'middle',fill:'#4A4559'});tk.textContent='t'+i;gL.appendChild(tk);}
+      gL.appendChild(el('line',{x1:fx(t),x2:fx(t),y1:228,y2:306,stroke:'#221D33','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+      var s=step();Array.prototype.forEach.call(dbtns,function(b,i){b.className=!st.committed&&i===s?'on':'';});
+      fr.value=t;$('f-prev').disabled=t===0;$('f-next').disabled=t===7;
+    }
+    function go(t){st.t=Math.max(0,Math.min(7,t));draw();}
+    function place(k,x,y){
+      lastDemo=api;
+      if(st.committed){hint('The lineage is committed. Press <b>Reset</b> to start again.');return;}
+      st.prompt={t:st.t,k:k,x:x,y:y};draw();
+      hint('Point placed in frame t'+st.t+'. Check <b>track_state</b> and <b>track_id</b>, then press <b>S</b>.');
+    }
+    function segment(){
+      var p=st.prompt, state=val('trk-state'), id=+val('trk-id');
+      if(!p){hint('Place a point first: click the cell in the image.');return;}
+      if(p.k==='m'){
+        if(state==='track'){
+          if(id!==1){hint('Start with <b>track_id 1</b> for the first cell.');return;}
+          st.tracked=true;st.prompt=null;draw();
+          hint('The cell is tracked from t0 to t3 as track 1. After t3 it divides, and the tracker cannot know which daughter to follow. Go to <b>t3</b>, click the cell, set track_state to <b>division</b> and press <b>S</b>.');
+        }else{
+          if(!st.tracked){hint('Track the cell first: set track_state to <b>track</b> and press <b>S</b>.');return;}
+          if(p.t!==3){hint('The cell splits after frame t3. Place the point in <b>t3</b>, the last frame before the split, and segment again.');return;}
+          st.division=true;st.prompt=null;draw();
+          hint('Division marked at t3. Go to <b>t4</b>, click one daughter, set track_state back to <b>track</b> and track_id to <b>2</b>, then press <b>S</b>.');
+        }
+        return;
+      }
+      if(!st.division){hint('Mark the division of the mother cell first: go to t3, set track_state to <b>division</b> and segment.');return;}
+      if(state==='division'){hint('The daughter is a normal track again. Set track_state back to <b>track</b>.');return;}
+      if(id===1){hint('track_id 1 belongs to the mother cell. Give this daughter a new id: <b>2</b> or <b>3</b>.');return;}
+      var other=p.k==='a'?'b':'a';
+      if(st.ids[other]===id){hint('track_id '+id+' is already used by the other daughter. Choose <b>'+(id===2?3:2)+'</b>.');return;}
+      st.ids[p.k]=id;st.prompt=null;draw();
+      hint(st.ids.a&&st.ids.b?'Both daughters are tracked to the last frame. The lineage is complete: press <b>C</b> to commit.':'Daughter tracked as track '+id+' from t4 to t7. Now click the <b>other daughter</b>, set track_id to <b>'+(id===2?3:2)+'</b> and press <b>S</b>.');
+    }
+    function commit(){
+      if(st.committed)return;
+      if(step()<4){hint('The lineage is not complete yet. The highlighted step on the right is the next one.');return;}
+      st.committed=true;draw();hint('Committed: track 1 divides into tracks '+Math.min(st.ids.a,st.ids.b)+' and '+Math.max(st.ids.a,st.ids.b)+'. In napari the result now appears in the <b>tracks</b> layer, ready for export.');
+    }
+    function clearP(){st.prompt=null;draw();hint('Prompt removed. Click the cell to place a new point.');}
+    function reset(){fresh();setRadio('ts-track');setRadio('ti-1');draw();hint('Start here: in frame t0, click the cell, then press <b>S</b>.');}
+    fr.addEventListener('input',function(){lastDemo=api;go(+fr.value);});
+    $('f-prev').onclick=function(){lastDemo=api;go(st.t-1);};$('f-next').onclick=function(){lastDemo=api;go(st.t+1);};
+    $('trk-seg').onclick=function(){lastDemo=api;segment();};$('trk-commit').onclick=function(){lastDemo=api;commit();};
+    $('trk-clear').onclick=function(){lastDemo=api;clearP();};$('trk-reset').onclick=function(){lastDemo=api;reset();};
+    Array.prototype.forEach.call(dbtns,function(b){b.addEventListener('click',function(){lastDemo=api;go(+b.getAttribute('data-f'));});});
+    Array.prototype.forEach.call(root.querySelectorAll('input[type=radio]'),function(r){r.addEventListener('change',function(){lastDemo=api;});});
+    api.key=function(ev){var k=ev.key.toLowerCase();if(k==='s')segment();else if(k==='c'){ev.shiftKey?clearP():commit();}};
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){api.visible=e[0].isIntersecting;},{threshold:.2}).observe(root);}else api.visible=true;
+    demos.push(api);reset();
   })();
-  var dbtns=$('dsteps').querySelectorAll('button'), fr=$('frame');
-  function frame(t){
-    empty(gT);
-    function cell(x,y,s,r,id,ly){
-      gT.appendChild(el('use',{href:'#blob',transform:'translate('+x+' '+y+') rotate('+r+') scale('+s+')',fill:COL[id],'fill-opacity':.92}));
-      var tx=el('text',ly?{x:x,y:y+ly,'text-anchor':'middle','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]}:{x:x+46,y:y+5,'text-anchor':'start','font-family':'Arial, Helvetica, sans-serif','font-size':16,'font-weight':'bold',fill:TXT[id]});tx.textContent='track_id '+id;gT.appendChild(tx);
-    }
-    function badge(x,y){
-      var g=el('g',{transform:'translate('+x+' '+y+')'});
-      g.appendChild(el('circle',{r:11,fill:'#4A9E80',stroke:'#FBF2E9','stroke-width':2.5}));
-      g.appendChild(el('path',{d:'M-5 0H5M0-5V5',stroke:'#FBF2E9','stroke-width':3,'stroke-linecap':'round'}));
-      gT.appendChild(g);
-    }
-    if(t<=3){cell(80+t*55,96,.19+(t===3?.02:0),20+t*12,1,74);if(t===0||t===3)badge(80+t*55,96);}
-    else{var d=t-3;cell(235+d*42,100-(24+d*9),.13,40+d*10,2,0);cell(235+d*42,100+(24+d*9),.13,200-d*10,3,0);if(t===4){badge(235+d*42,100-(24+d*9));badge(235+d*42,100+(24+d*9));}}
-    $('r-prompt').textContent=t===0?'place a point on the cell':t===3?'place a point, then set division':t===4?'one point per daughter':'none, the cell is followed';
-    $('cursor').setAttribute('x1',fx(t));$('cursor').setAttribute('x2',fx(t));
-    $('frame-n').textContent='t'+t;$('r-state').textContent=t===3?'division':'track';$('r-id').textContent=t<=3?'1':'2 and 3';
-    var on=t<=2?[0]:t===3?[1]:t===4?[2,3]:[4];
-    Array.prototype.forEach.call(dbtns,function(b,i){b.className=on.indexOf(i)>=0?'on':'';});
-    fr.value=t;$('f-prev').disabled=t===0;$('f-next').disabled=t===7;
-  }
-  fr.addEventListener('input',function(){frame(+fr.value);});
-  $('f-prev').onclick=function(){frame(Math.max(0,+fr.value-1));};
-  $('f-next').onclick=function(){frame(Math.min(7,+fr.value+1));};
-  Array.prototype.forEach.call(dbtns,function(b){b.addEventListener('click',function(){frame(+b.getAttribute('data-f'));});});
-  frame(0);
 
   /* ---------- classifiers ---------- */
   var MENU='Choose Plugins > Segment Anything for Microscopy > ';
@@ -1728,7 +1833,7 @@ Full error trace from the terminal and napari:
 
   /* ---------- nav highlight ---------- */
   if('IntersectionObserver' in window){
-    var links={};Array.prototype.forEach.call(document.querySelectorAll('.nav a.link'),function(a){links[a.getAttribute('href').slice(1)]=a;});
+    var links={};Array.prototype.forEach.call(document.querySelectorAll('.nav a.link'),function(a){var id=a.getAttribute('href').slice(1),sec=$(id);links[id]=a;if(sec&&sec.style.getPropertyValue('--ch'))a.style.setProperty('--ch',sec.style.getPropertyValue('--ch'));});
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){for(var k in links)links[k].removeAttribute('aria-current');links[e.target.id].setAttribute('aria-current','true');}});},{rootMargin:'-45% 0px -50% 0px'});
     for(var id in links){var s=$(id);if(s)io.observe(s);}
   }
